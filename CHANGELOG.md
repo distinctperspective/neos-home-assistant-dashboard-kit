@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — 2026-12-13
+
+- Stitch setup now follows Google's own setup page: API key or OAuth, the exact Claude Code command, the MCP tools,
+  and a design system made from the kit's tokens before any screen is generated.
+
 ## 0.8.0 — 2026-12-13
 
 - **Mockups first, enforced.** Nothing visible is built until a mockup made in Google Stitch or as a Claude Code

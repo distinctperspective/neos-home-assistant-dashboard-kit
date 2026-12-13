@@ -14,27 +14,57 @@ surface. The same disagreement costs a minute in a mockup.
 | --- | --- | --- |
 | What it is | Google's design tool (`https://stitch.google.com`), driven from Claude Code through its MCP server | A private web page Claude writes and publishes for you to open on any device |
 | Best for | A new screen or a new look from a blank page; several directions quickly | Extending an app that exists: mockups drawn with the app's real colors, type and components; options side by side |
-| Needs | A Google account, a Stitch API key, the MCP server connected | Nothing extra |
+| Needs | A Google account, a Stitch API key (or OAuth), the MCP server connected | Nothing extra |
 | Where the design goes | To Google's service | Stays in your Claude account, private by default |
 
 Pick one per feature and say which. Don't mock up in the app's own code "to save time": that is building first.
 
 ### Connecting Stitch
 
-Follow Stitch's own page, which is the authority and changes: `https://stitch.google.com/docs/mcp/setup`. As
-commonly documented at the time of writing:
+From Stitch's own setup page (`https://stitch.google.com/docs/mcp/setup`), which is the authority if these steps
+change. Stitch is a remote MCP server: it runs in Google's cloud, so it needs a key or a sign-in.
 
-1. In Stitch, open your profile, then Stitch settings, then API key, and create a key.
-2. Add the server to Claude Code at user scope, so the key never lands in a project:
+**With an API key (the easy way, and what the docs recommend for most cases):**
+
+1. Open your Stitch Settings page, scroll to API Keys, click "Create API Key", and copy it somewhere safe.
+2. Add the server to Claude Code:
    ```bash
    claude mcp add stitch --transport http https://stitch.googleapis.com/mcp \
      --header "X-Goog-Api-Key: <your key>" -s user
    ```
+   `-s user` saves it to your own Claude config (`~/.claude.json`). Don't use `-s project`: that writes the key into
+   the project's `.mcp.json`, where it can be committed.
 3. Restart Claude Code and run `/mcp` to confirm the server is connected.
 
-The key is a secret: never in a repository, a mockup or a screenshot. Check the steps against the official page
-before relying on them: that page renders only in a browser, so this kit could not read it directly, and Stitch was
-not used in the project this kit came from (its mockups were artifacts).
+The key lasts until you delete it in Stitch Settings. Never put it in a repository, a mockup or a screenshot.
+
+**With OAuth (only if you can't store a key on disk):** it needs the Google Cloud SDK, two `gcloud` logins, a Google
+Cloud project with the Stitch API enabled, and an access token that expires about every hour and has to be pasted
+into the config again each time. Follow the official page for it; for a home project the API key is the practical
+choice.
+
+### What Stitch can do through MCP
+
+| Tool | Use it for |
+| --- | --- |
+| `create_project`, `list_projects`, `get_project` | One Stitch project per app or per feature |
+| `generate_screen_from_text` | A new screen from a written description (`modelId`: `GEMINI_3_FLASH` for speed, `GEMINI_3_1_PRO` for quality) |
+| `generate_variants` | Options A, B and C of a screen, with how many and how far they may stray |
+| `edit_screens` | Changing chosen screens with a written instruction ("move the doors under the house") |
+| `list_screens`, `get_screen` | Fetching what was made, to look at it and show the owner |
+| `create_design_system`, `update_design_system`, `list_design_systems`, `apply_design_system` | Giving Stitch this kit's tokens once, then applying them to every screen |
+
+How to use it here:
+
+1. Create a project, then **create a design system from `tokens.md` first** (the dark ground, the status colors, the
+   type scale, the icon set) and apply it to every screen. Why: without it each generated screen invents its own
+   look, which is the drift this kit exists to prevent.
+2. Describe the screen with its real content and its worst cases, and say which surface it is for and its size.
+3. Ask for variants when the look is open, fetch the screens, look at them, and show the owner.
+4. Edit only the option the owner picks.
+
+Stitch was not used in the project this kit came from (its mockups were artifacts), so treat the workflow above as
+the documented one, not a tested one.
 
 ### Using an artifact
 
