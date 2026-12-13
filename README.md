@@ -34,9 +34,34 @@ Assistant, the developer accounts and a Mac; you end up with apps that exist now
 
 ---
 
+## Why I made this
+
+I love Home Assistant. Nothing else lets you connect this much of a house and make it your own.
+
+But year after year, the part I looked at every day got worse. The dashboards and the companion app felt more
+bloated, slower and less reliable with every release. The customization I loved never went quite far enough, and the
+further I pushed it, the more fragile it got: one more add-on, one more custom card, one more update that broke
+something I had finished months ago. It got out of hand.
+
+So I reined it all in. I stopped decorating someone else's interface and made my own apps. Home Assistant went back to
+what it does best, being the brain of the house. My apps became its face: on my phone, the tablet on the wall, my Mac,
+the TV and my watch. They're fast, they look and work exactly the way I want, and they only change when I change them.
+
+When I showed people what I had been building, they asked me to help with theirs, or to write apps for their homes.
+I've done that. But I don't want to give you a fish. I want to teach you how to fish.
+
+Every house is different, so an app written for mine won't fit yours. What does carry over is everything I learned
+getting there: what works, what breaks, and why. This kit is all of it, written down so that your Claude Code can
+build for your house what I built for mine and for my customers'.
+
+You can do this now.
+
+— NEO
+
 ## Contents
 
 - [What this is, and what it is not](#what-this-is-and-what-it-is-not)
+- [Why I made this](#why-i-made-this)
 - [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [Principles](#principles)

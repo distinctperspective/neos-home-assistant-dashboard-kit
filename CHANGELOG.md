@@ -2,7 +2,7 @@
 
 ## 0.6.2 — 2026-12-13
 
-- README: a "Support this project" section with the donation link and QR code.
+- README: a "Support this project" section with the donation link and QR code, and "Why I made this".
 
 ## 0.6.1 — 2026-12-13
 
