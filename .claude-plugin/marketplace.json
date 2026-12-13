@@ -7,7 +7,7 @@
     {
       "name": "neos-home-assistant-dashboard",
       "source": "./",
-      "description": "Native Home Assistant dashboards for iPhone, Android, macOS, Apple TV and Apple Watch."
+      "description": "Build your own native Home Assistant dashboard apps for iPhone, Android, macOS, Apple TV and Apple Watch. Not an add-on or card pack."
     }
   ]
 }

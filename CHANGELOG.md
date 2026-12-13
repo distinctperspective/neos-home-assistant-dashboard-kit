@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 — 2026-12-13
+
+- README opens with what the kit is and is not: it builds your own native apps with fully custom dashboards; it is not
+  a Home Assistant plugin, add-on, integration or card pack.
+
 ## 0.5.0 — 2026-12-13
 
 - Renamed to **NEOs Home Assistant Dashboard Kit**: repository `neos-home-assistant-dashboard-kit`, plugin

@@ -1,11 +1,29 @@
 # NEOs Home Assistant Dashboard Kit
 
-**Native Home Assistant dashboards for every screen you own, built with Claude Code** — an iPhone and Android app, an Android wall tablet, a
-macOS menu-bar app, an Apple TV app, Apple Watch and widgets — plus the Home Assistant setup that keeps them simple.
+**Build your own native apps for Home Assistant: 100% custom dashboards on every screen you own.** An iPhone and
+Android app, an Android wall tablet, a macOS menu-bar app, an Apple TV app, an Apple Watch app and widgets — each one a
+real app, written for your house, looking exactly the way you want.
 
-It isn't an app you install. It's what Claude Code needs to know to build *your* apps against *your* house: the
-architecture, the order of operations, and above all the gotchas. Every rule in it carries the failure that taught
-it, because those are what save you a week.
+## What this is, and what it is not
+
+**This is not a Home Assistant plugin.** It isn't an add-on, an integration, a HACS card, a theme or a Lovelace
+layout, and it doesn't set up or restyle dashboards inside Home Assistant. Nothing here goes into Home Assistant's
+dashboard editor.
+
+**This builds separate, native apps** that you own completely:
+
+| | Home Assistant's dashboards and card packs | What this kit builds |
+|---|---|---|
+| What you get | Pages inside Home Assistant's web interface | Your own apps: iOS, Android, macOS, tvOS, watchOS |
+| How far you can customize | Cards, themes and layouts within the dashboard system | Everything: every screen, control, animation and gesture is your code |
+| Where it runs | In a browser or the Home Assistant app | Installed natively on each device, with widgets, a watch app, background location, push alerts, Siri Remote control |
+| Who writes it | You arrange cards | Claude Code writes the apps with you, step by step, for your house |
+| Home Assistant's role | Hosts the pages | Stays the brain: every fact, rule and sign-in lives there; the apps display and control |
+
+So the kit is a set of **Claude Code skills**, not software you run. It's what Claude Code needs to know to build
+*your* apps against *your* Home Assistant: the architecture, the order of operations, and above all the gotchas.
+Every rule in it carries the failure that taught it, because those are what save you a week. You bring a running Home
+Assistant, the developer accounts and a Mac; you end up with apps that exist nowhere else.
 
 > **Use at your own risk.** This kit helps an AI agent read and change a live smart home, including locks, garage
 > doors and alarms. Read [Safety and liability](#safety-and-liability) before you start.
@@ -14,6 +32,7 @@ it, because those are what save you a week.
 
 ## Contents
 
+- [What this is, and what it is not](#what-this-is-and-what-it-is-not)
 - [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [Principles](#principles)

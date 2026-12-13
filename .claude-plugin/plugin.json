@@ -1,5 +1,5 @@
 {
   "name": "neos-home-assistant-dashboard",
-  "version": "0.5.0",
-  "description": "NEOs Home Assistant Dashboard Kit: skills for building native Home Assistant dashboards on iPhone, Android, a wall tablet, macOS, Apple TV and Apple Watch, plus the Home Assistant packages, cameras, Tesla and home-server services behind them. Lessons learned the hard way, with the failure behind each rule."
+  "version": "0.5.1",
+  "description": "NEOs Home Assistant Dashboard Kit: skills for building your own native apps for Home Assistant, with 100% custom dashboards on iPhone, Android, a wall tablet, macOS, Apple TV and Apple Watch. Not a Home Assistant plugin, add-on or card pack: it builds separate apps you own, with Home Assistant as the brain. Every rule carries the failure that taught it."
 }
