@@ -191,7 +191,7 @@ Load only the one the task needs.
 | `references/mobile-app.md` | registration, update_location, sensors, fire_event, 410, home-first sends, backlog |
 | `references/network.md` | UniFi new-device guard, internet failover on real HTTPS checks, line plans and latency alerts, per-line speed tests, finding an unknown device |
 | `references/locks-and-presence.md` | entity-id takeover, Aqara U200 over Matter, who-unlocked limits, Matter commissioning, FP2/FP300/FP400, auto-unlock, arrive/leave alerts, what feeds a person, zones, trips |
-| `references/energy-and-utilities.md` | Electric and water utility integrations, tiered water cost statistics, Green Button history, gas via RTL-SDR + rtlamr, Generac log, period queries |
+| `references/energy-and-utilities.md` | Entergy, WaterSmart tiers and cost statistics, Green Button history, gas via RTL-SDR + rtlamr, Generac log, period queries |
 | `references/weather.md` | NWS station script, filling empty readings, last-good answer, daily highs/lows and night periods, rain maps |
 | `references/calendars.md` | label-driven calendar list, Remote Calendar feeds, shared calendars, avatars |
 | `references/remote-access.md` | Nabu Casa fallback, local-only kiosk users, add-on cleanup, closing port forwards |
