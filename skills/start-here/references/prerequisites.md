@@ -13,6 +13,8 @@ in your name. Set these up before building a surface; Claude can walk you throug
 - [ ] **Claude Code** installed; this plugin installed.
 - [ ] **Git and a private GitHub repository** for your project. Recommended, not required: it's how you undo
       changes and keep track of what you built (`version-control.md`). Never commit secrets.
+- [ ] **A way to see mockups before anything is built**: Claude Code artifacts (nothing to set up), or Google Stitch
+      with its MCP server connected (`design-language` skill, `references/mockups-first.md`).
 - [ ] **A dedicated HA account** for MCP (local-only admin) and one per kiosk screen (local-only, non-admin).
 
 ## Apple (iPhone, Watch, widgets, Mac, Apple TV)

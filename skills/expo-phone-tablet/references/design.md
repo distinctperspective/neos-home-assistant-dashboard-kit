@@ -66,7 +66,8 @@ export const batteryPct = (level: number) => `${Math.ceil(level)}%`;
 
 ## Mockups
 
-Show visual options as mockups before building when the look is open.
+A mockup comes before any new screen or restyle, in Google Stitch or as a Claude Code artifact, approved before
+code (`design-language` skill, `references/mockups-first.md`). Rules learned making them here:
 
 - Build them from the app's real components, theme tokens, simulator screenshots and camera stills, and check that
   every element fits its width. Why: the first idle-screen mockups invented new avatar and lock styles and squeezed a

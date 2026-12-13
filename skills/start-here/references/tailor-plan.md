@@ -26,10 +26,13 @@ For each feature the person picks:
    the description. The apps only read it. See `ha-backend`.
 4. **Propose, then wait.** Tell the person in plain words what you'll add to HA and what each surface will show. Ask
    before anything that changes the house's behavior, touches network or camera settings, or needs a restart.
-5. **Build HA first**, verify the new entities over MCP (state, attributes, a day of history if it's time-based).
-6. **Build each surface** against those entities, in the order the person uses them, using the surface's skill.
-7. **Verify on every surface** (`verify-on-device`), then run the drift check (`references/drift.md`).
-8. **Record what you learned** in the project (the HA object's description, a code comment with the why, the
+5. **Mock it up and get a yes.** Anything the person will see gets a mockup first, in Google Stitch or as a Claude
+   Code artifact, for every surface it will be on. Nothing is built until they approve one (`design-language` skill,
+   `references/mockups-first.md`).
+6. **Build HA first**, verify the new entities over MCP (state, attributes, a day of history if it's time-based).
+7. **Build each surface** against those entities, in the order the person uses them, using the surface's skill.
+8. **Verify on every surface** (`verify-on-device`), then run the drift check (`references/drift.md`).
+9. **Record what you learned** in the project (the HA object's description, a code comment with the why, the
    project's CLAUDE.md for rules) so the next change starts from it.
 
 ## After the last feature: trim

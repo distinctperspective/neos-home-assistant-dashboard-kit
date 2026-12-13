@@ -51,6 +51,30 @@ the rule is the same: **automatic, daily, off the machine, and restored at least
 6. **Never delete backups to free space, and never change the backup add-on's settings, without the owner saying
    so.**
 
+## Telling people about backups
+
+Publish one "is the house backed up" sensor from HA and let everything else read it: `ok`, `stale`, `failed` or
+`missing`, with the words to show.
+
+- **Keep your own clock on the newest backup** (36 hours for a daily job). Why: the add-on sets its sensors from
+  outside Home Assistant, so if the add-on stops they keep their last "all fine" values for ever, and its own
+  "error" state only begins once backups have been failing or overdue for a while.
+- **Count only the add-on's scheduled backups**, by the name it gives them ("Full Backup 2026-01-31 13:00:00"). The
+  add-on also uploads backups other things make. A backup taken by hand, or by Claude before a change, must not be
+  announced, must not go in the timeline, and must not hide a daily job that has stopped. Name those differently
+  ("Before <change>").
+- **Alert the admin only**, in two cases: a new scheduled backup reached Drive, and the sensor has shown a problem
+  for 10 minutes (the wait rides out a restart and one slow upload). Other members can't act on it.
+- **A problem also shows in the warnings on every surface**, from the same sensor, in the same words.
+- **Keep the last known values while the add-on's sensors are unknown**, so a restart alone never reads as "no
+  backup".
+- **Test it without breaking backups:** set the add-on's sensor to its error state through the states API, look at
+  each surface, and put it back, all inside the alert's 10-minute wait. A warning row that rotates shows one item at
+  a time: capture the full alerts list or several moments, not one screenshot. Why: the first capture on three
+  surfaces showed three other warnings and only proved the count had gone up.
+- If the timeline sorts entries by words in their text, check which heading the new alert lands under. Why: a
+  message containing "Home Assistant" would have been filed under People, because " home" marked arrivals.
+
 ## What a Home Assistant backup doesn't cover
 
 - **Your apps' code.** That's the git repository. Commit and push it.

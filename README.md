@@ -68,6 +68,7 @@ You can do this now.
 - [What you can build](#what-you-can-build)
 - [What you need](#what-you-need)
 - [Getting started](#getting-started)
+- [Mockups before anything is built](#mockups-before-anything-is-built)
 - [Back up first](#back-up-first)
 - [Keep your work in git and GitHub (recommended)](#keep-your-work-in-git-and-github-recommended)
 - [The last step: trim the bloat](#the-last-step-trim-the-bloat)
@@ -242,11 +243,27 @@ Google TV / Android TV apps, and HomeKit as the data source.
    the skills assume (Home Assistant decides, verify on the device, never press real controls to test). Recommended:
    put that project in git with a private GitHub repository ([why](#keep-your-work-in-git-and-github-recommended)).
 7. **Pick a feature and build it together.** Claude researches your integrations, proposes what Home Assistant will
-   publish and what each surface will show, waits for your OK, builds HA first, then each surface, verifies each one,
+   publish, **shows you a mockup of every screen first** (in Google Stitch or as a Claude Code artifact) and waits
+   for your OK, builds HA first, then each surface, verifies each one,
    and runs the drift check. Start with `ha-backend` conventions, then the phone app, then cameras and the rest.
 8. **Last of all, trim Home Assistant.** See [The last step: trim the bloat](#the-last-step-trim-the-bloat).
 
 No MCP? `start-here` has a fallback that collects the same inventory over SSH or a websocket token.
+
+## Mockups before anything is built
+
+The skills hold Claude to one design rule: nothing you can see gets built until you have looked at a mockup and
+approved it. Mockups are made in one of two tools:
+
+- **[Google Stitch](https://stitch.google.com)**, connected to Claude Code through its MCP server
+  ([setup](https://stitch.google.com/docs/mcp/setup)): best for a new screen or a new look from a blank page.
+- **Claude Code artifacts**: a private page Claude publishes for you, drawn with your app's real colors and
+  components. Nothing to set up, and what my own mockups were made with.
+
+It saves the most expensive loop in this kind of project: building a screen, installing it on five devices, and
+then finding out it wasn't what you pictured.
+
+Details: [`skills/design-language/references/mockups-first.md`](skills/design-language/references/mockups-first.md).
 
 ## Back up first
 

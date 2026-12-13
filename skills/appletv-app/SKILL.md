@@ -9,6 +9,9 @@ A SwiftUI tvOS app that turns a TV into a house dashboard: cameras live, status 
 confirmation. Display only: every fact comes from Home Assistant (see the `ha-backend` skill); the TV formats and calls
 services.
 
+> **Mockups first.** Before building or restyling any screen here, make a mockup in Google Stitch or as a Claude Code
+> artifact and get the owner's yes (`design-language` skill, `references/mockups-first.md`).
+
 ## Project
 
 - Generate the Xcode project with **xcodegen** from `tv/project.yml`; never hand-edit the `.xcodeproj` (git-ignore it).

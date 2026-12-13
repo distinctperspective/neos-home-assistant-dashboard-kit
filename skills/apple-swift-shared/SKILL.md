@@ -11,6 +11,9 @@ A SwiftUI Mac app that talks to Home Assistant over its WebSocket API, built as 
 project), plus the way its non-UI files are compiled into an Apple TV app as well. The Apple TV's own screens, remote
 handling, video and install steps are in the `appletv-app` skill; this skill covers only what the two share.
 
+> **Mockups first.** Before building or restyling any screen here, make a mockup in Google Stitch or as a Claude Code
+> artifact and get the owner's yes (`design-language` skill, `references/mockups-first.md`).
+
 ## Layout
 
 ```

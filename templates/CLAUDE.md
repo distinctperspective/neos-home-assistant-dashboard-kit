@@ -21,6 +21,9 @@ Anything worked out in an app has to be written once per front end and drifts. S
 
 ## How to work
 
+- **Mockups first.** Before building or restyling anything visible, make a mockup in Google Stitch or as a Claude
+  Code artifact and wait for an explicit yes. No UI code before that. A bug fix or a change described exactly is the
+  only exception; say so when you use it.
 - **Backups first.** At the start of a session that changes Home Assistant, check how old the newest backup is. If
   it's more than a day old, or backups aren't going off the machine, say so and fix that before anything else.
 - **Git, if the project uses it.** Commit when a feature works on the device, with a message that says why. Push so

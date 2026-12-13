@@ -39,5 +39,8 @@ root file is part of the update fingerprint: `expo-phone-tablet` skill, `ota.md`
 ## What Claude does
 
 - Commits and pushes only when asked, and never to someone else's repository.
+- Never stashes, resets or checks out over uncommitted work unasked. Why: one stray `git stash` in a project with
+  weeks of uncommitted changes shelved all of them mid-task; they were restored, but only because it was noticed at
+  once.
 - Before the first push of a project, searches the tree for secrets and says what it found.
 - Says so when a lot of working, uncommitted work has built up, and suggests a commit.

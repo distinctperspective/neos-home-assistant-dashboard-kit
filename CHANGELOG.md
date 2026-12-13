@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — 2026-12-13
+
+- **Mockups first, enforced.** Nothing visible is built until a mockup made in Google Stitch or as a Claude Code
+  artifact has been approved: `design-language/references/mockups-first.md`, a gate in every surface skill, the
+  tailoring loop, the project template and the README.
+- Backups: how to announce them (one status sensor with its own clock, only the add-on's scheduled backups, admin
+  only, a warning on every surface) and how to test that safely.
+- Version control: never stash or reset over uncommitted work unasked.
+
 ## 0.7.0 — 2026-12-13
 
 A pass over the source project's change log (435 app-update messages, the git history, and the notes on 86 Home

@@ -107,6 +107,9 @@ Ask which features they want. Before the first native app, walk them through `re
 person sets up their own Apple developer account, Android developer options, simulators and device pairing; Claude
 can guide but can't sign up for them.
 
+Every visible thing is mocked up and approved before it is built, in Google Stitch or as a Claude Code artifact
+(`design-language` skill, `references/mockups-first.md`). Hold to that even when the person is in a hurry.
+
 Then follow `references/tailor-plan.md` for each feature: look at the real entities, research the integrations
 involved (current docs, installed versions), decide what HA publishes, propose and wait, build HA first, build each
 surface with its skill, verify every surface, run `scripts/drift_check.py`, and record what was learned. Never press

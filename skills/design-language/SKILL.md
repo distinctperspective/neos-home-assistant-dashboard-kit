@@ -1,6 +1,6 @@
 ---
 name: design-language
-description: This skill should be used when building or restyling any screen, card, row, chart or control on any surface of a Home Assistant front end (phone, Android tablet, macOS app, Apple TV, watch, widgets), so it matches the kit's car-app-inspired dark design language with no look drift between surfaces. It holds the actual color tokens, gradients, type scale, spacing, icon set and the recurring components (status rows, house labels on hairlines, hero numbers, charge bar, rolling clock, slide-to-confirm, timeline rail, live pills). Use it for requests like "add a new screen", "make this look like the Tesla app", "match the tablet's style on the TV", "what colors do we use", "restyle the settings", "why does this look off next to the phone" or "build the idle screen".
+description: This skill should be used when building or restyling any screen, card, row, chart or control on any surface of a Home Assistant front end (phone, Android tablet, macOS app, Apple TV, watch, widgets), so it matches the kit's car-app-inspired dark design language with no look drift between surfaces. It holds the actual color tokens, gradients, type scale, spacing, icon set and the recurring components (status rows, house labels on hairlines, hero numbers, charge bar, rolling clock, slide-to-confirm, timeline rail, live pills). Use it for requests like "add a new screen", "make this look like the Tesla app", "match the tablet's style on the TV", "what colors do we use", "restyle the settings", "why does this look off next to the phone" or "build the idle screen". It also enforces mockups first: every new screen or restyle is mocked up in Google Stitch or a Claude Code artifact and approved before any code. Use it when the user says "mock it up", "show me options", "design this screen" or "use Stitch".
 ---
 
 # Design language: one dark, quiet look on every surface
@@ -76,6 +76,9 @@ Read `references/tokens.md` before choosing any color, size or radius. Don't inv
 
 ## Workflow for a new screen or component
 
+0. **Mockup first, approved, before any code.** Make it in Google Stitch or as a Claude Code artifact and wait for
+   the owner's explicit yes (`references/mockups-first.md`). This step is not optional. Why: screens built straight
+   from a description were rebuilt over and over, each round costing a build and an install on every surface.
 1. Find the closest existing component in `references/components.md` and reuse it, adding a variant prop if the
    layout must differ. Don't rewrite a control that exists (drift rule 5 in `start-here/references/drift.md`).
 2. Take every color, radius, spacing and size from `references/tokens.md`. If a value is missing, add a token to the
@@ -91,6 +94,7 @@ Read `references/tokens.md` before choosing any color, size or radius. Don't inv
 
 | File | Read it when |
 | --- | --- |
+| `references/mockups-first.md` | **Before building or restyling anything visible**: the mockup gate, Stitch or an artifact, what a mockup must show |
 | `references/tokens.md` | Choosing any color, gradient, opacity, radius, spacing, font size or icon |
 | `references/components.md` | Building a row, pill, label, hero number, charge bar, clock, sheet, map card, pin, rail, ticker, tile, live pill or empty state |
 | `references/inspirations.md` | Asked to make something "like the Tesla app" (or Starlink, or another reference), or deciding where a pattern came from |

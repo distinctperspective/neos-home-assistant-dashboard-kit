@@ -31,6 +31,9 @@ Scripts (run as-is, they only read or connect):
   installed apps run.
 - `scripts/adb-wireless.sh <phone-ip>` finds the phone's current wireless-debugging port and runs `adb connect`.
 
+> **Mockups first.** Before building or restyling any screen here, make a mockup in Google Stitch or as a Claude Code
+> artifact and get the owner's yes (`design-language` skill, `references/mockups-first.md`).
+
 ## Where logic lives
 
 HA decides, the apps show and control. The phone, the tablet, a Mac app, a watch and widgets all read the same HA.
