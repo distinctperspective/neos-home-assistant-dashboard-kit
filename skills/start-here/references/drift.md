@@ -90,7 +90,7 @@ then scans each surface's source for hard-coded Home Assistant entity ids and re
 
 ```bash
 python3 scripts/drift_check.py phone=src mac=mac/Sources tv=tv/Sources widgets=targets \
-  --features FEATURES.md --inventory ~/.ha-apps-kit/inventory.raw.jsonl
+  --features FEATURES.md --inventory ~/.ha-dashboard-kit/inventory.raw.jsonl
 ```
 
 Not every difference is drift (the TV may rightly skip a setting); the report is a list to review, not a failure.

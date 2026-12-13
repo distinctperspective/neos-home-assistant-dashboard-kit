@@ -5,7 +5,7 @@
 - ids that no longer exist in Home Assistant.
 
     python3 drift_check.py phone=src mac=mac/Sources tv=tv/Sources widgets=targets \
-        [--features FEATURES.md] [--inventory ~/.ha-apps-kit/inventory.raw.jsonl]
+        [--features FEATURES.md] [--inventory ~/.ha-dashboard-kit/inventory.raw.jsonl]
 
 Reads source files only. Prints a review list; exit code is always 0 (differences can be deliberate).
 """

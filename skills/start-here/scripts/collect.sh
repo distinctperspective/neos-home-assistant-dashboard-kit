@@ -6,11 +6,11 @@
 #   collect.sh url <ws-url>          from this machine, e.g. ws://homeassistant.local:8123/api/websocket,
 #                                    with a long-lived token in HA_TOKEN (never pass it on the command line)
 #
-# Writes ~/.ha-apps-kit/inventory.raw.jsonl (outside any repo: it lists your devices and entity ids).
+# Writes ~/.ha-dashboard-kit/inventory.raw.jsonl (outside any repo: it lists your devices and entity ids).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 ws="$here/../../ha-backend/scripts/ha_ws.py"
-out_dir="${HA_KIT_DIR:-$HOME/.ha-apps-kit}"
+out_dir="${HA_KIT_DIR:-$HOME/.ha-dashboard-kit}"
 mkdir -p "$out_dir"
 chmod 700 "$out_dir"
 out="$out_dir/inventory.raw.jsonl"

@@ -1,6 +1,6 @@
-# Home Assistant apps kit
+# NEOs Home Assistant Dashboard Kit
 
-**Claude Code skills for building your own Home Assistant apps** — an iPhone and Android app, an Android wall tablet, a
+**Native Home Assistant dashboards for every screen you own, built with Claude Code** — an iPhone and Android app, an Android wall tablet, a
 macOS menu-bar app, an Apple TV app, Apple Watch and widgets — plus the Home Assistant setup that keeps them simple.
 
 It isn't an app you install. It's what Claude Code needs to know to build *your* apps against *your* house: the
@@ -161,8 +161,8 @@ Google TV / Android TV apps, and HomeKit as the data source.
 
 1. **Install the plugin in Claude Code**
    ```text
-   /plugin marketplace add distinctperspective/home-assistant-apps-kit
-   /plugin install home-assistant-apps
+   /plugin marketplace add distinctperspective/neos-home-assistant-dashboard-kit
+   /plugin install neos-home-assistant-dashboard
    ```
    (Private repository: your GitHub account needs access.)
 2. **Connect Claude Code to Home Assistant with MCP.** Follow
@@ -175,7 +175,7 @@ Google TV / Android TV apps, and HomeKit as the data source.
 3. **Set up the prerequisites** for the surfaces you want
    ([checklist](skills/start-here/references/prerequisites.md)).
 4. **Ask Claude: "What can I build with my Home Assistant?"** The `start-here` skill inventories the house (read
-   only), writes `~/.ha-apps-kit/report.md` and a draft `~/.ha-apps-kit/config.local.yaml`, and walks you through the
+   only), writes `~/.ha-dashboard-kit/report.md` and a draft `~/.ha-dashboard-kit/config.local.yaml`, and walks you through the
    results.
 5. **Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) into your app project** and edit it. It holds the working rules
    the skills assume (Home Assistant decides, verify on the device, never press real controls to test).
@@ -257,7 +257,7 @@ skills say "check this" where something came from documentation rather than a wo
 
 ## Privacy
 
-- The inventory lists your people, devices and places. It's written to `~/.ha-apps-kit/` (mode 700), outside every
+- The inventory lists your people, devices and places. It's written to `~/.ha-dashboard-kit/` (mode 700), outside every
   repository, and nothing in the kit sends it anywhere.
 - When you use Claude Code, what Claude reads from your Home Assistant is sent to Anthropic as part of the
   conversation, under your plan's data terms. Use the read-only MCP URL when you only need to look.
@@ -314,7 +314,7 @@ iXsystems or any other company named here. Product names are trademarks of their
 ## Updating the kit
 
 ```text
-/plugin marketplace update home-assistant-apps-kit
+/plugin marketplace update neos-home-assistant-dashboard-kit
 ```
 
 Changes are listed in [`CHANGELOG.md`](CHANGELOG.md). Skills are versioned with the plugin

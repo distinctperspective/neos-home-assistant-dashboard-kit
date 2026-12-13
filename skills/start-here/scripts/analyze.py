@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turns collect.sh's snapshot into "what you can build" (report.md) and a draft config.local.yaml.
 
-    python3 analyze.py [~/.ha-apps-kit/inventory.raw.jsonl]
+    python3 analyze.py [~/.ha-dashboard-kit/inventory.raw.jsonl]
 
 Reads only the local snapshot; contacts nothing. Writes next to the snapshot (outside any repository). The feature
 rules live in ../references/catalog.json, the same rules Claude applies after an MCP inventory.
@@ -158,7 +158,7 @@ def draft_config(f):
 
 
 def main():
-    path = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/.ha-apps-kit/inventory.raw.jsonl")
+    path = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/.ha-dashboard-kit/inventory.raw.jsonl")
     raw = load(path)
     f = facts(raw)
     # No states means the snapshot failed: say so rather than report a house with nothing in it.

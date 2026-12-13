@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-13
+
+- Renamed to **NEOs Home Assistant Dashboard Kit**: repository `neos-home-assistant-dashboard-kit`, plugin
+  `neos-home-assistant-dashboard`. The inventory now writes to `~/.ha-dashboard-kit/`. If you installed under the old
+  name, remove the old marketplace and add the new one.
+
 ## 0.4.1 — 2026-12-13
 
 - 36 screenshots (Apple TV, iPhone, Android wall tablet, Mac, Apple Watch) in `docs/screenshots/`, taken in demo mode

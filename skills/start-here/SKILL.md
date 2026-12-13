@@ -63,13 +63,13 @@ Without MCP: `scripts/collect.sh ssh <ssh-target>` (through the Advanced SSH & W
 the same report.
 
 Keep everything gathered **out of any repository**: it lists devices, people and places. The scripts write to
-`~/.ha-apps-kit/` (mode 700).
+`~/.ha-dashboard-kit/` (mode 700).
 
 ## 3. Report: what you can build
 
 Match the inventory against `references/catalog.json` (features, the kit skill that builds each, and what each
 needs). `scripts/analyze.py` does this for the script path; with MCP, apply the same rules yourself. Write
-`~/.ha-apps-kit/report.md` and show it:
+`~/.ha-dashboard-kit/report.md` and show it:
 
 1. **Ready now:** features whose needs are all met, each with the skill to use and the entities it would use
    (counts and two or three example ids, not full lists).
@@ -81,7 +81,7 @@ needs). `scripts/analyze.py` does this for the script path; with MCP, apply the 
 5. **Suggested order:** usually `ha-backend` conventions first, then the phone app with the house's most-used
    controls, then cameras, then the other surfaces.
 
-Then draft `~/.ha-apps-kit/config.local.yaml` from what was found (`templates/config.example.yaml` is the shape):
+Then draft `~/.ha-dashboard-kit/config.local.yaml` from what was found (`templates/config.example.yaml` is the shape):
 people, the front-door lock, garage covers, thermostat, a mode helper if one exists, weather, cameras (prefer each
 camera's high-resolution entity). Mark guesses with `# check`.
 

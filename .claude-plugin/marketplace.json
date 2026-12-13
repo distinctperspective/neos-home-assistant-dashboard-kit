@@ -1,7 +1,13 @@
 {
-  "name": "home-assistant-apps-kit",
-  "owner": { "name": "distinctperspective" },
+  "name": "neos-home-assistant-dashboard-kit",
+  "owner": {
+    "name": "distinctperspective"
+  },
   "plugins": [
-    { "name": "home-assistant-apps", "source": "./", "description": "Home Assistant custom front ends for iOS, Android, macOS and Apple TV." }
+    {
+      "name": "neos-home-assistant-dashboard",
+      "source": "./",
+      "description": "Native Home Assistant dashboards for iPhone, Android, macOS, Apple TV and Apple Watch."
+    }
   ]
 }
