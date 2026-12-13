@@ -158,7 +158,7 @@ Full list in `references/design.md`. The ones people trip on:
 - Screen headers sit at the left, beside the back arrow. Never centered.
 - No borders, outlines or backdrop discs unless asked. Separate with fill, spacing and type.
 - Lock, unlock, garage, car and routines go through one shared slide-to-confirm card that shows progress until HA
-  reports the result, failing only after a per-device timeout (lock 20 s, garage 40 s, car 45 s). Why: a 5 s timeout
+  reports the result, failing only after a per-device timeout (lock 15 s, garage 30 s, car 45 s). Why: a 5 s timeout
   said "didn't respond" just before every garage door moved (`references/ui-behavior.md`).
 - Turn off iOS swipe-back (`gestureEnabled: false`) on any screen with a horizontal control (sliders, slide-to-dim
   rows, panning maps, swipeable charts). Why: each of those screens got swiped away mid-drag.

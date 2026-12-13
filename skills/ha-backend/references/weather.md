@@ -75,3 +75,10 @@ frame every 5 minutes), or add NWS's radar loop image for the local radar site a
 end can show. GOES satellite shows clouds, not rain, and satellite rainfall estimates arrive 4+ hours late. Avoid
 RainViewer for new work: since early 2026 it is limited to low zoom, dropped its satellite layer, and is for
 personal or educational use only. HA has no maintained US radar integration.
+
+## Weather where the phone is
+
+Home weather comes from HA. When a phone is away from home, its app may show weather for where it is, from a free
+forecast service queried with the phone's own position, with the header naming the saved place or the city. This is
+a device-side exception to "HA decides": only that phone knows where it is right now. Note it in a comment where the
+code lives, and keep the home card on HA's data.

@@ -84,6 +84,10 @@ HA decides recipients; the app never filters alerts.
   automation removes it. Why: everyone got alerts about themselves, and this was flipped by mistake once; keep it.
 - A new alert automation must pass a group; a new person needs both helpers.
 
+- **Never let a filtered list become empty and reach the script as "everyone".** After mutes and the admin mode,
+  the event lists the final recipients and nothing is sent when nobody is left. Fire the event before the
+  phone-token check, so a desktop still gets alerts when no phone is registered.
+
 ## Testing an alert without alerting the family
 
 - Prove the message logic by evaluating the automation's template with a temporarily changed threshold against real
@@ -92,6 +96,12 @@ HA decides recipients; the app never filters alerts.
 - Never trigger a real detection, mode change or doorbell to see the UI; add a test hook.
 - Why: a real person detection or mode change sets off house automations and family-wide pushes. Running the template
   with a raised threshold against the real forecast proved the message without sending anything.
+
+## A camera picture on the alert
+
+The push service can't send HA's auth header, so a plain camera URL shows nothing. Give the push an image URL on the
+remote address that carries the camera entity's short-lived access token (its `access_token` attribute). iPhones show
+it through a notification service extension, which only runs when the push has `mutableContent`.
 
 ## Person alerts with a face
 

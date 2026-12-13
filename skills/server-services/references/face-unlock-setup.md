@@ -111,12 +111,13 @@ of household members.
 
 One automation per camera, in HA:
 
-- **Triggers:** the camera's person detection, the bell, and plain motion.
+- **Triggers:** the camera's person detection, the bell, and plain motion at the door. On a camera that sees the
+  street (a driveway), person detection only: cars pass all day.
 - **Condition:** the door is locked. Why: once it's unlocked, a face result can't change anything, and the alert was
   left waiting for one.
 - **Actions:** call `rest_command.faces_check` with `response_variable`, then fire an event carrying the answer and
   the trigger. A trigger-based template sensor turns that into "who's there" (see `architecture.md`); the alert waits
-  up to 12 s for it so it can say a name.
+  up to 20 s for it so it can say a name.
 - **Mode single.** One check at a time; triggers during a check are dropped.
 
 Rules that make the alerts trustworthy: the person named doesn't get the alert about themselves unless they asked

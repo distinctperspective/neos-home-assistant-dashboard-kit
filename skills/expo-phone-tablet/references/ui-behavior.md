@@ -50,6 +50,9 @@ How screens move, load and answer a tap. Static look (colors, numbers, layout) i
   entry point where people look, and say where it went. Why: "where is the timeline button" came twice; on the tablet
   it was the last row, hidden behind other content.
 
+- **Don't animate rows in with a fade inside an iOS sheet.** Why: expanded detail rows stayed invisible on iPhone
+  until the entering animation was removed.
+
 ## Loading
 
 - Lay out async sections at their final size from the first frame: card, title, axes and a spinner. Fill grids that
@@ -70,7 +73,7 @@ One shared confirmation card for every guarded action, with a slide to confirm:
 - After the confirm, a progress bar moves toward about 90% over the device's usual time (lock ~4 s, garage ~15 s),
   then holds until HA reports the target state. Treat HA's `locking` / `unlocking` / `opening` / `closing` as "it's
   moving", not as success.
-- Green with a check on the target state; red only after a timeout long enough for the device: lock 20 s, garage 40 s,
+- Green with a check on the target state; red only after a timeout long enough for the device: lock 15 s, garage 30 s (the small confirm card waits up to 40 s for a garage),
   a car 45 s (it may need to wake). Why: a 5 s timeout said "Garage didn't respond" every time, just before the door
   moved; openers flash and beep for several seconds first.
 - Block a second move while one runs. A routine counts items as HA confirms each ("5 of 9 done · 1 garage open").

@@ -97,7 +97,8 @@ Wake on events, never on a timer: a car kept awake drains its battery, and every
 alias: Car reconnect
 description: >-
   After an internet drop the Tesla integration stayed unavailable. While the tracker is unavailable, ask for a fresh
-  read every 2 minutes and when the internet comes back; after 20 minutes reload the integration.
+  read 1 minute in, every 2 minutes after, and when the internet comes back; past 20 minutes, reload the integration
+  every 10 minutes.
 mode: single
 triggers:
   - trigger: time_pattern
@@ -123,7 +124,7 @@ actions:
           entity_id: device_tracker.car_location
 ```
 
-A reload resets `last_changed`, so this reloads at most every 20 minutes on its own. This is for an unreachable
+Past 20 minutes unavailable it reloads on each 10-minute mark; a refresh doesn't wake the car. This is for an unreachable
 cloud (tracker `unavailable`), not a sleeping car: reloading while the car sleeps changes nothing and costs API calls.
 
 ## Automation: wake after an HA restart

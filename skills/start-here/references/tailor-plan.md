@@ -4,6 +4,12 @@ Every house is different: other integrations, other devices, other people, other
 fixed app; it gives Claude a way to research this house and build for it one confirmed step at a time. This is the
 process the kit came from.
 
+## Before the first change: backups
+
+Confirm Home Assistant is backed up automatically, every day, to somewhere off the machine, and say how old the
+newest backup is (`ha-backend` skill, `references/backups.md`). If it isn't, set that up first. Nothing in this kit is
+worth doing on a house that can't be restored.
+
 ## The loop
 
 For each feature the person picks:
@@ -25,6 +31,12 @@ For each feature the person picks:
 7. **Verify on every surface** (`verify-on-device`), then run the drift check (`references/drift.md`).
 8. **Record what you learned** in the project (the HA object's description, a code comment with the why, the
    project's CLAUDE.md for rules) so the next change starts from it.
+
+## After the last feature: trim
+
+When the apps cover what the household uses and have run for a couple of weeks, go back and remove what Home
+Assistant no longer needs: dashboard cards and themes, add-ons, duplicate integrations, dead automations. Last, not
+first, and one decision at a time (`ha-backend` skill, `references/trimming-home-assistant.md`).
 
 ## Questions worth asking early
 

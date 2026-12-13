@@ -68,6 +68,9 @@ You can do this now.
 - [What you can build](#what-you-can-build)
 - [What you need](#what-you-need)
 - [Getting started](#getting-started)
+- [Back up first](#back-up-first)
+- [Keep your work in git and GitHub (recommended)](#keep-your-work-in-git-and-github-recommended)
+- [The last step: trim the bloat](#the-last-step-trim-the-bloat)
 - [The skills](#the-skills)
 - [What it was built and tested on](#what-it-was-built-and-tested-on)
 - [Limitations](#limitations)
@@ -180,6 +183,9 @@ Depending on what your house has (the inventory tells you):
 
 **Minimum**
 
+- **Automatic Home Assistant backups to Google Drive, and a fresh one taken before you start.** This is the first
+  thing to set up and it is required: it's the starting copy you can recover to if anything goes wrong. See
+  [Back up first](#back-up-first).
 - **Home Assistant 2026.12.1 or newer** (for the HA-MCP integration). Home Assistant OS or Supervised is easiest:
   add-ons (SSH, ha-mcp app, go2rtc) need the Supervisor. Container and Core installs work through the uvx/Docker
   ha-mcp and a token, with more manual steps.
@@ -210,31 +216,91 @@ Google TV / Android TV apps, and HomeKit as the data source.
 
 ## Getting started
 
-1. **Install the plugin in Claude Code**
+1. **Set up backups to Google Drive and take a fresh one. Do this first.** Install the Home Assistant Google Drive
+   Backup add-on, sign in to Google, set it to back up every day, take a full backup now, and check that it shows
+   up in your Drive. That is your starting copy: whatever happens while you build, you can go back to it. See
+   [Back up first](#back-up-first).
+2. **Install the plugin in Claude Code**
    ```text
    /plugin marketplace add distinctperspective/neos-home-assistant-dashboard-kit
    /plugin install neos-home-assistant-dashboard
    ```
    (Private repository: your GitHub account needs access.)
-2. **Connect Claude Code to Home Assistant with MCP.** Follow
+3. **Connect Claude Code to Home Assistant with MCP.** Follow
    [`skills/start-here/references/mcp-setup.md`](skills/start-here/references/mcp-setup.md): install HA-MCP, make a
    local-only admin account for it, then
    ```bash
    claude mcp add --transport http -s user home-assistant "http://<ha-ip>:<port>/private_<secret>"
    ```
    Use the home-network address, not a public hostname, and never commit the URL: it is a password.
-3. **Set up the prerequisites** for the surfaces you want
+4. **Set up the prerequisites** for the surfaces you want
    ([checklist](skills/start-here/references/prerequisites.md)).
-4. **Ask Claude: "What can I build with my Home Assistant?"** The `start-here` skill inventories the house (read
+5. **Ask Claude: "What can I build with my Home Assistant?"** The `start-here` skill inventories the house (read
    only), writes `~/.ha-dashboard-kit/report.md` and a draft `~/.ha-dashboard-kit/config.local.yaml`, and walks you through the
    results.
-5. **Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) into your app project** and edit it. It holds the working rules
-   the skills assume (Home Assistant decides, verify on the device, never press real controls to test).
-6. **Pick a feature and build it together.** Claude researches your integrations, proposes what Home Assistant will
+6. **Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) into your app project** and edit it. It holds the working rules
+   the skills assume (Home Assistant decides, verify on the device, never press real controls to test). Recommended:
+   put that project in git with a private GitHub repository ([why](#keep-your-work-in-git-and-github-recommended)).
+7. **Pick a feature and build it together.** Claude researches your integrations, proposes what Home Assistant will
    publish and what each surface will show, waits for your OK, builds HA first, then each surface, verifies each one,
    and runs the drift check. Start with `ha-backend` conventions, then the phone app, then cameras and the rest.
+8. **Last of all, trim Home Assistant.** See [The last step: trim the bloat](#the-last-step-trim-the-bloat).
 
 No MCP? `start-here` has a fallback that collects the same inventory over SSH or a websocket token.
+
+## Back up first
+
+The very first thing to do, before the plugin, before MCP, before any change, is to set up automatic backups to
+Google Drive and take a fresh one. That backup is your starting copy: a known-good house you can recover to.
+
+I use the **Home Assistant Google Drive Backup** add-on: a backup every day, the last few kept in Home Assistant, two
+months of them in Google Drive.
+
+This is not optional. My Home Assistant has crashed for no reason I could find at least four or five times, and every
+time that backup saved me: restore, and the whole house was back, automations and all. Building your own front end
+makes Home Assistant more important, because every app you make depends on it.
+
+- Keep the backups **off the machine**. A copy on the same disk dies with it.
+- Set a **backup password** and keep it outside Home Assistant. A backup contains every token and password in your
+  house.
+- **Restore one** before you need to, so you know it works and how long it takes.
+- Take a fresh one by hand before upgrades and before removing anything.
+
+Details: [`skills/ha-backend/references/backups.md`](skills/ha-backend/references/backups.md).
+
+## Keep your work in git and GitHub (recommended)
+
+This isn't required, but it's a best practice worth starting on day one: keep your project in a git repository with
+a private copy on GitHub.
+
+- You can undo any change, and see exactly what changed between "it worked" and "it's broken".
+- Every commit records what you built and why, so you can keep track of your projects months later.
+- GitHub is a second copy of your code. A Home Assistant backup doesn't include your apps.
+- Claude Code works with git directly: ask it to commit when a feature works on your device, and to use a branch
+  for anything risky.
+
+Keep the repository **private** and never commit tokens, passwords or the MCP URL.
+
+Details: [`skills/start-here/references/version-control.md`](skills/start-here/references/version-control.md).
+
+## The last step: trim the bloat
+
+Once your new front ends are built and everything is working, the **last** thing to do (not the first) is to slowly
+chip away at what Home Assistant no longer needs:
+
+- dashboard cards, themes and extra dashboards, now that your apps are the front end;
+- add-ons and community-store extras that Claude has replaced with something built for your house;
+- integrations for things you no longer have, or that came in twice;
+- automations, scenes and helpers nothing uses any more.
+
+Home Assistant doesn't have to carry any of it now. Every piece you remove is one less thing to update and one less
+thing that can break on the next release.
+
+Do it slowly: a fresh backup first, one removal at a time, disable before you delete, and give it a normal day before
+the next one. Doing it first is a mistake, because until your apps cover a screen, the old dashboard is the only way
+to use it, and you can't tell what's truly unused until the new setup is real.
+
+Details: [`skills/ha-backend/references/trimming-home-assistant.md`](skills/ha-backend/references/trimming-home-assistant.md).
 
 ## The skills
 
@@ -364,6 +430,7 @@ iXsystems or any other company named here. Product names are trademarks of their
 
 | Problem | Likely cause and fix |
 |---|---|
+| Home Assistant won't start, or broke after an upgrade | Restore the last backup first, then look for the cause on the working system (`ha-backend` → `backups.md`). |
 | MCP calls time out | The client uses an address that no longer routes (often a public hostname after a port forward was closed). Test with `nc -z <host> <port>`; switch to the LAN address. |
 | The app uses too much battery | Count a day of location updates per phone and compare with how many moved it (`expo-phone-tablet` → `tracking-and-battery.md`). |
 | The garage didn't open on arrival | Read the automation's trace for the condition that failed; it is usually a stale phone fix or car-Bluetooth report (`garage-auto-open` → `automation.md`). |

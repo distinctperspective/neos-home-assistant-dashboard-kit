@@ -22,7 +22,7 @@ Offered on the apps' Home screen while the mode is Night or Sleep. One tap does:
 
 1. **Lock** the front door (skip it if already `locked` or `locking`).
 2. **Close** every garage door (skip `closed` / `closing`).
-3. **Turn off lights**: only the house lights the apps show, minus a **skip list**. Why: HA also lists UniFi
+3. **Turn off lights**: only the lights that carry the Goodnight label. Why: HA also lists UniFi
    access-point LEDs as lights, a plug on its own timer (an aquarium light, say), and the front door and driveway lights stay on
    overnight. Never "turn off all `light.*`".
 4. **Turn off the TVs** that are on. LG webOS TVs go `unavailable` when off, so "on" means a powered-on state,
@@ -39,7 +39,10 @@ lights") instead of a line per entity. Why: the owner wanted one readable line, 
 
 Put the plan in HA: a `script.goodnight` that does the steps, and a template sensor that publishes the pending plan
 (`locks`, `covers`, `lights`, `tvs` still to do) and a short status ("Front door unlocked · 1 garage open · 6
-lights on"). Keep the skip list as an HA label (`goodnight_skip`) rather than an app constant. The apps show the
+lights on"). Decide what Goodnight covers with one HA label (`goodnight`) on the locks, covers, lights and TVs it should touch,
+not an app constant or a skip list. Give every step `continue_on_error` so one offline device doesn't stop the
+lock and garage steps after it. The script can take an option to switch the house from Night to Sleep first; the
+mode can also be changed by hand from the mode pill. The apps show the
 status and call the script. Why: a client-side plan has to be rewritten for each front end and drifts the moment
 a light is added; the mode rule above is the same lesson.
 

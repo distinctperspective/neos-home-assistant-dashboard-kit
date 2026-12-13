@@ -21,6 +21,11 @@ Anything worked out in an app has to be written once per front end and drifts. S
 
 ## How to work
 
+- **Backups first.** At the start of a session that changes Home Assistant, check how old the newest backup is. If
+  it's more than a day old, or backups aren't going off the machine, say so and fix that before anything else.
+- **Git, if the project uses it.** Commit when a feature works on the device, with a message that says why. Push so
+  the copy on GitHub stays current. Never commit tokens, passwords or the MCP URL.
+
 ### Questions and messages
 
 - A question gets an answer, not a build. Answer it first and on its own (read any screenshot sent with it), then

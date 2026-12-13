@@ -35,6 +35,10 @@ After connecting, call `auth/current_user` (websocket) and keep `id`, `name` and
 - **"For me" alerts:** an alert's `to` list is empty (everyone) or names my push helper. Every surface uses the same
   rule, so the same alert shows on the same people's screens.
 - **Hide what a role can't do** rather than letting the call fail; HA enforces admin-only services anyway.
+- **Members can't fire events.** Firing an event over the websocket needs an admin; running a script doesn't. Wrap
+  anything a member triggers that ends in an event (locking their own computer, "check for updates now", "I opened
+  the timeline") in an HA script, which can work out who called it from the calling user. Why: a feature built and
+  tested as the admin fails for everyone else.
 - **Roles change in HA only.** Promote, demote, add a person or a kiosk in HA's People settings; the apps follow on
   the next connect.
 

@@ -48,7 +48,7 @@ Entity ids below assume the car's device is named `car` (`sensor.car_battery_lev
    command. Then its battery level and the rest follow within seconds instead of a minute or more.
 7. Give car commands a 45 s timeout in the apps: a sleeping car takes a while to wake before it answers, and a
    shorter timeout rolls back a change the car then makes anyway.
-8. When the tracker goes unavailable, retry every 2 minutes and reload the integration after 20. After an internet
+8. When the tracker goes unavailable, ask for a fresh read 1 minute in and every 2 minutes after, and past 20 minutes reload the integration every 10. After an internet
    drop the integration didn't come back on its own.
 9. After an HA restart, wake the car once (about 3 minutes in) if its entities are still blank; never schedule
    reloads. Every restart left the car "unknown" until it next woke, and the apps showed it "offline". Reloading while

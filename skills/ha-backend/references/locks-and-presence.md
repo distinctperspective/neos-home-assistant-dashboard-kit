@@ -30,7 +30,11 @@ What finally worked after an hour of Aqara app failures:
   developer API gives 0 for fingerprint and manual alike. The lock's Matter feature map has PIN users but no
   fingerprint users. Only **PIN codes created through HA** (`matter.set_lock_user` + `matter.set_lock_credential`)
   carry a user. Don't retry the other two routes.
-- The lock state's `changed_by` is the lock's own label and goes stale. Use the logbook context instead: an HA
+- The lock's `changed_by` is the only field that says **how** (Biometric = fingerprint, Keypad = code, Manual =
+  thumb turn or key, Remote = an app outside HA, Auto = its own auto-lock), and HA updates it a few milliseconds
+  **after** the state. In a lock alert, wait a moment before reading it, or it names the previous operation. Skip
+  unlocks made by an automation that sends its own alert.
+- `changed_by` goes stale between operations, so for **who**, use the logbook context instead: an HA
   command has a `context.user_id` and a `lock.unlock` service call; a change at the lock has none.
 - Have every front end call a small `script.report_action` about 2 s after a lock/unlock with the device it came
   from ("phone", "Mac app", "home screen widget"), which writes one logbook line. Why: without it, an unlock from
@@ -68,6 +72,11 @@ used the fingerprint instead; the same unlock awake took under 0.5 s.
   minutes "on" while people sat there all afternoon, and "lights off on no movement" turned lights off within a
   minute of someone turning them on. Turn the motion-lights switch off while a sensor is suspect, and give any
   lights-off automation a grace period after a light is turned on.
+- **Give every mmWave zone trigger a short dwell (3 s).** Camera person detections and a hardware-debounced PIR can
+  stay instant. Why: a zone was recorded on for 5 milliseconds, and that blip switched on the patio and fence lights.
+- **Radar presence lags a PIR by about 10 s and can update only on minute boundaries.** Use a PIR as the instant-on
+  trigger and require every source clear for off. Why: in a garage the radar read present about 4% of the time,
+  and a per-minute off check killed the light 12-59 s after it came on.
 - **FP300** (Zigbee2MQTT): in "both" detection mode it waits for its PIR, which reaches only about 6 ft. Set the
   mode to `mmwave` (about 20 ft). PIR re-trigger interval 5 s. If range is still short, turn off "AI adaptive
   sensitivity" and check which side faces the room: the logo side is the back. Why: settings changes did nothing
@@ -99,7 +108,8 @@ used the fingerprint instead; the same unlock awake took under 0.5 s.
 
 All three must hold, decided in HA:
 
-1. A camera face match is strong: 2 or more frames at a match score of 0.60 or better (alerts use lower bars,
+1. A camera face match is strong: 2-4 agreeing frames at a match score of 0.60 or better, or 5 or more at 0.55
+   (alerts use lower bars,
    about 0.45 at the doorbell and 0.55 at the driveway).
 2. That person's `input_boolean.auto_unlock_<person>` is on. Off by default; only an admin can turn it on.
 3. Their phone has them home.
@@ -133,11 +143,19 @@ work, and a restart looked like everyone arriving.
 
 Arrival and departure **alerts** need more than that:
 
+One automation judges every arrive and leave, for home and saved places:
+
 - Never fire on a change from or to `unavailable` / `unknown`.
-- Fire only when the person held the previous state for about 10 minutes. Why: after a host reboot a person read
-  "away" for under a second and then "home"; a 5-minute `for:` on the new state didn't stop a false arrival alert.
-- With GPS presence, make "left home" immediate (the 10-minute "was home" rule stops restart flaps) and keep a short
-  dwell on arrivals. Why: a 5-minute leaving delay that existed only for Wi-Fi drops made every "left home" late.
+- Fire only when the person held the previous state for 2 minutes (an earlier version used 10). Why: after a host
+  reboot a person read "away" for under a second and then "home"; a 5-minute `for:` on the new state didn't stop a
+  false arrival alert.
+- Arrive needs a fix within 100 m accuracy. Leave needs the position clearly outside: the radius plus the fix's
+  accuracy, at least 30 m.
+- **A leave waits up to 3 minutes for a fix that confirms it, then sends anyway, stamped with the time they left.**
+  Why: a real "left home" alert was dropped when the phone sent nothing for 5 minutes.
+- No extra leaving delay with GPS presence. Why: a 5-minute delay that existed only for Wi-Fi drops made every "left
+  home" late.
+- The person who moved never gets their own alert, and when nobody else is picked for a place, nothing is sent.
 
 ## What decides home/away
 

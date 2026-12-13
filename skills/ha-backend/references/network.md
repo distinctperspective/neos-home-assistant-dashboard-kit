@@ -59,6 +59,10 @@ Started with `script.turn_on` by the apps, through the request hand-off (see `pa
 nothing in the house, for example) says nothing about the house's internet. Why: blaming it repeatedly sent the
 owner after the wrong cause. Read the check sensor, the failing sensor and the HA log before naming a line.
 
+- **Send the failover alert after the switch,** so it leaves on the working line, and have it say the outcome (done,
+  reverted, failed). Send a follow-up if sites still fail 4 minutes after a good switch. Why: the incident behind
+  this was a line that answered pings while refusing connections, and alerts stopped with it.
+
 ## Per-line speed tests on the gateway
 
 Undocumented, worked on UniFi Network 11.1:
@@ -73,6 +77,8 @@ Undocumented, worked on UniFi Network 11.1:
 
 In HA: `script.speedtest(line)` → `input_text.speedtest_request` → `sensor.speedtest_run` (scan interval a year).
 While the `input_text` holds a request, the apps show that line as testing.
+
+- Give the speed-test script `mode: single`. Why: a second test shares the gateway's CPU and skews both results.
 
 ## New-device guard
 

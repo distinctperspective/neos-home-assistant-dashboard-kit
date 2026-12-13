@@ -129,6 +129,10 @@ The alert rules live in HA; the apps only show them and open the visit (section 
 - **Trigger on Protect's smart detections** (person, vehicle, animal), not plain camera motion or a PIR, and say what
   was seen: "Car in the driveway", not "Movement". Why: plain-motion triggers fired about 340 times a week, every one
   reading "Movement".
+- **An event entity's state is a timestamp.** Trigger on any state change (with `not_from` / `not_to` unavailable
+  and unknown) and filter on the `event_type` attribute. A trigger written `to: "on"` never fires.
+- **Trigger ring automations on the doorbell's ring event entity,** not its press binary sensor. Why: the binary
+  sensor stopped reporting presses, and the ring announcement silently never fired.
 - **One automation per camera, or a cooldown per camera.** Why: one shared 3-minute cooldown let a driveway alert
   swallow the "named person at the front door" alert that came seconds after it.
 - **Skip alerts for a few minutes after the door lock was used or a household member arrived.** Why: those detections

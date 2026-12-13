@@ -18,6 +18,22 @@ Three principles run through every step and every skill:
 - **Drift stays near zero.** Shared code where platforms allow, one entity list per codebase, every change rolled to
   every surface that shows it, and a drift check. (`references/drift.md`)
 
+## First: a backup they can recover to
+
+Before the plugin's first change, before MCP setup if they haven't done it, ask whether Home Assistant backs up
+automatically to Google Drive (or another place off the machine), and when the last backup was. If not:
+
+1. Have them install the Home Assistant Google Drive Backup add-on, sign in to Google and set it to daily.
+2. Have them take a full backup now and confirm it appears in their Drive.
+3. Note its date. That is the starting copy: the state to return to if anything in this project goes wrong.
+
+Don't start building until that exists. Once MCP is connected, check it yourself (`sensor.backup_state`, or list
+backups) at the start of each session that changes Home Assistant. Details: `ha-backend` skill,
+`references/backups.md`.
+
+Also recommend, without requiring it, that the project lives in git with a private GitHub repository
+(`references/version-control.md`).
+
 ## 1. Connect Claude Code to Home Assistant (MCP)
 
 The MCP server is what makes everything else easy: Claude reads and changes Home Assistant directly instead of

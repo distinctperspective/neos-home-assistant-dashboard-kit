@@ -9,6 +9,12 @@ belongs to the phone skill; this is the logic.
   charging alerts went to the whole family, and the owner had to say "only me" twice.
 - Per-person switches and sounds decide who gets a push. They never decide what the timeline records (below).
 
+- **An empty recipient list means everyone, so guard every filter.** An automation that removes people from the list
+  (the person the alert is about, people who muted that group) must skip the send when nobody is left. Why:
+  otherwise an alert meant for no one goes to the whole household.
+- **Fire the timeline event before mutes are applied,** carrying two lists: who it was meant for and who actually
+  got a notification. Why: built from sent alerts, the timeline lost every alert that everyone had muted.
+
 ## When it fires
 
 - **Thresholds are HA helpers, and the apps color by the same number.** Why: apps showed a phone's battery red at
@@ -32,6 +38,10 @@ belongs to the phone skill; this is the logic.
   on-screen pill still happen. Tell the owner you added the exception. Why: a false detection at night would wake
   the house.
 - Arrival/departure alerts: see "Arrive/leave" in `locks-and-presence.md`. Line latency: see `network.md`.
+
+- **A forecast warning pushes once, when the condition first becomes true.** Days added while it's active don't
+  push again; the on-screen pill carries the detail, and any countdown pushes are a separate automation. Why: a
+  freeze warning pushed at 10:00 and 18:00 every day until the owner asked for "only on the first discovery".
 
 ## Alert text
 

@@ -54,7 +54,7 @@ Views stay in their own files. Data types and logic the TV needs move to a view-
 
 | Shared file | What moved there | Pulled along with it |
 | --- | --- | --- |
-| `Shared.swift` | state words and tones (`describe`, `tone`), weather words and icon names, generator status, lights-on count, Goodnight's plan and run | `HAStore.lights(of:)` (Goodnight needs it), `parseISODate`, `String.nilIfEmpty` |
+| `Shared.swift` | state words and tones (`describe`, `tone`), weather words and icon names, generator status, lights-on count, Goodnight's status (read from HA's sensor) and the call to HA's script | `HAStore.lights(of:)` (Goodnight needs it), `parseISODate`, `String.nilIfEmpty` |
 | `FamilyCore.swift` | `Person`, a person's freshest GPS fix, time at the current place, travel mode (walk/drive/fly), `SpotName` (reverse-geocoded spot names) | `shortDuration`, `parseISODate` (for "since"), `nilIfEmpty` (SpotName's city line) |
 | `CameraEventsCore.swift` | Protect event parsing, the event store, clip download, the delivery-event rule | `isForMe` (alert names on events), `parseISODate` |
 | `Config.swift` | URLs, entity ids, rooms | `Room` |

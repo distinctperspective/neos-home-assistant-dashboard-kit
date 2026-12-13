@@ -5,10 +5,14 @@ in your name. Set these up before building a surface; Claude can walk you throug
 
 ## Everyone
 
+- [ ] **Backups to Google Drive, first.** The Home Assistant Google Drive Backup add-on installed and signed in,
+      set to daily, a full backup taken today and visible in your Drive. Required before anything else: it's the
+      starting copy you recover to (`ha-backend` skill, `references/backups.md`).
 - [ ] **Home Assistant** 2026.12.1+ with admin access, ideally HA OS or Supervised.
 - [ ] **ha-mcp** connected to Claude Code on the home-network address (`mcp-setup.md`).
 - [ ] **Claude Code** installed; this plugin installed.
-- [ ] **Git** and a private repository for your app code (never commit secrets; the kit's scrub check can be copied).
+- [ ] **Git and a private GitHub repository** for your project. Recommended, not required: it's how you undo
+      changes and keep track of what you built (`version-control.md`). Never commit secrets.
 - [ ] **A dedicated HA account** for MCP (local-only admin) and one per kiosk screen (local-only, non-admin).
 
 ## Apple (iPhone, Watch, widgets, Mac, Apple TV)

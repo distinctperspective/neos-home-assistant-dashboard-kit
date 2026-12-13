@@ -63,6 +63,7 @@
      "what": "CPU, memory, pools and VMs on your server, on every surface."}
   ],
   "setup_checks": [
+    {"id": "backups", "check": {"addon_any": ["google_drive_backup", "google drive backup"]}, "why": "Automatic daily backups that leave the machine. Set this up before changing anything: see ha-backend/references/backups.md. (Home Assistant's own automatic backups to its cloud or a network share also count; the inventory only looks for the add-on.)"},
     {"id": "ssh_addon", "check": {"addon_any": ["ssh"]}, "why": "YAML packages, scripts and reloads are easiest through the Advanced SSH & Web Terminal add-on."},
     {"id": "hacs", "check": {"hacs": true}, "why": "Several integrations the skills mention (utilities, some cars) come from HACS."},
     {"id": "supervisor", "check": {"supervisor": true}, "why": "Add-ons (ha-mcp app, go2rtc, SSH) need HA OS or Supervised; Container installs use other routes."},

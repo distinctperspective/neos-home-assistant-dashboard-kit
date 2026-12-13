@@ -106,6 +106,10 @@ First run over 30 days was 809 clips. `--count` reports how many events there ar
   lock being locked; while it's unlocked, send the plain person alert at once. Why: after an auto-unlock the doorbell
   kept showing WELCOME and the alert kept waiting for face results that could no longer change anything.
 
+- **On a camera that sees the street, start checks on person detection only,** and give each camera its own check
+  automation. Why: cars pass a driveway all day, and a shared automation lets a driveway check block a doorbell one.
+  Treat names from a distant camera as display only; never unlock from them.
+
 ## Privacy and alerts (HA side)
 
 - Who gets which alert is an HA rule. Default: the person named doesn't get the alert about themselves ("Alex is at
@@ -114,10 +118,15 @@ First run over 30 days was 809 clips. `--count` reports how many events there ar
 - The apps show first names only, or "Someone new" for an Unknown, for 10 minutes (`show_until` attribute).
 - The driveway alert skips a "person, no clear face" alert for 10 minutes after someone was recognized there: it was
   almost always them still outside (four alerts in 12 minutes).
-- The person alert waits up to 12 s for the face result so it can name people instead of "Someone".
+- The person alert waits up to 20 s for the face result so it can name people instead of "Someone" (it was 12 s:
+  a Wi-Fi doorbell's video can arrive about 5 s late, and the check watches 10 s of video).
 - The doorbell's screen can show `WELCOME <NAME>` or `UNKNOWN VISITOR`. Show the welcome only when the unlock
   conditions pass, using the same template as the unlock step, so the screen and the lock can't disagree. Why: an
   evening arrival was greeted by name but not let in, and the person assumed the lock was broken.
+- A UniFi Protect doorbell's screen shows only texts registered beforehand (`unifiprotect.add_doorbell_text`): one
+  per person, plus the fixed ones. The script skips a name with no text, restores what was showing after a minute,
+  and uses `mode: restart` so a new visitor restarts the minute. When someone is recognized but their unlock switch
+  is off, show "auto unlock disabled" instead of a welcome, so they know the door won't open.
 - Face data, review pages and unknown faces never leave the server. Don't name household members in code comments
   that go to a shared repo.
 

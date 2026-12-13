@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 — 2026-12-13
+
+A pass over the source project's change log (435 app-update messages, the git history, and the notes on 86 Home
+Assistant automations and scripts) for lessons the kit had missed.
+
+- Automations: an `off` condition is false while a sensor is unavailable, three ways through a must-pass gate,
+  grace periods anchored to one light, `for:` timers and unavailable, one owner per light per mode, hung cloud calls
+  and automation modes, turning off an unavailable light, `continue_on_error` in routines, a dusk and dawn rule.
+- Presence and locks: mmWave zone dwell, radar lag, the single arrive/leave judge and its send-anyway timeout,
+  reading how a lock was operated.
+- Alerts: empty recipient lists, the timeline event before mutes, forecast warnings once per episode, a camera
+  picture on a push, the failover alert after the switch.
+- Members can't fire events (use scripts), event entities and the doorbell ring event, doorbell screen texts,
+  street-facing cameras, pending updates in the apps, weather where the phone is.
+- Backups are now the first setup step and a requirement: `ha-backend/references/backups.md`, a "Back up first"
+  README section, the prerequisites checklist, the `start-here` skill and a setup check in the inventory.
+- Git and GitHub recommended (not required): `start-here/references/version-control.md` and a README section.
+- Trimming: `ha-backend/references/trimming-home-assistant.md` and "The last step: trim the bloat" in the README:
+  remove what the new front end made unnecessary, last and slowly.
+- Corrected stale numbers: face-result wait (20 s), door timeouts (lock 15 s, garage 30 s), car reconnect timings,
+  the unlock score for 5+ frames, Goodnight's include label, and a removed "just got up" rule.
+
 ## 0.6.2 — 2026-12-13
 
 - README: a "Support this project" section with the donation link and QR code, and "Why I made this".

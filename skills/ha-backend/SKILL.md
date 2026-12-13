@@ -1,6 +1,6 @@
 ---
 name: ha-backend
-description: This skill should be used when building or changing the Home Assistant side of a custom front end (phone, tablet, Mac, watch, widget or TV app): deciding whether logic belongs in HA or the app, writing YAML packages, template sensors, command_line sensors, shell_commands or custom_templates, creating automations through the config API, reading the recorder database, talking to HA's websocket or REST API over SSH, or registering a phone through the mobile_app integration. It also covers house-specific backends that were built this way: UniFi network guard and failover, locks and presence sensors, energy and utility meters, NWS weather, calendars, remote access and Goodnight/house modes.
+description: This skill should be used when building or changing the Home Assistant side of a custom front end (phone, tablet, Mac, watch, widget or TV app): deciding whether logic belongs in HA or the app, writing YAML packages, template sensors, command_line sensors, shell_commands or custom_templates, creating automations through the config API, reading the recorder database, talking to HA's websocket or REST API over SSH, or registering a phone through the mobile_app integration. It also covers house-specific backends that were built this way: UniFi network guard and failover, locks and presence sensors, energy and utility meters, NWS weather, calendars, remote access and Goodnight/house modes. Use it too when the user says "back up Home Assistant", "restore a backup", "Google Drive backup", "clean up Home Assistant", "remove unused add-ons" or "HA is bloated".
 ---
 
 # Home Assistant decides, the apps display and control
@@ -194,5 +194,7 @@ Load only the one the task needs.
 | `references/energy-and-utilities.md` | Entergy, WaterSmart tiers and cost statistics, Green Button history, gas via RTL-SDR + rtlamr, Generac log, period queries |
 | `references/weather.md` | NWS station script, filling empty readings, last-good answer, daily highs/lows and night periods, rain maps |
 | `references/calendars.md` | label-driven calendar list, Remote Calendar feeds, shared calendars, avatars |
+| `references/backups.md` | automatic off-machine backups (Google Drive Backup add-on), protecting and watching them, restoring, what a backup doesn't cover |
+| `references/trimming-home-assistant.md` | the last step: removing add-ons, cards, integrations and automations the new front end made unnecessary, slowly |
 | `references/remote-access.md` | Nabu Casa fallback, local-only kiosk users, add-on cleanup, closing port forwards |
 | `references/house-modes.md` | Day/Night/Sleep modes, Goodnight (lock, garages, lights with a skip list, TVs) |

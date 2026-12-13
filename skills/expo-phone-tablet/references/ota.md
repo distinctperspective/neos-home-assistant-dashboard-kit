@@ -147,3 +147,9 @@ import * as Updates from 'expo-updates';
 export const runningUpdateId = () =>
   Updates.isEnabled && !Updates.isEmbeddedLaunch ? (Updates.updateId ?? '').slice(0, 8) : 'built-in';
 ```
+
+## Testing the update prompt
+
+Publishing a no-change update is the only way to see the "update found" prompt or an automatic update happen, and it
+reaches every phone on that runtime. Say so before doing it, and don't use it to try unfinished work (install that on
+one device instead; see `dev-loop.md`).

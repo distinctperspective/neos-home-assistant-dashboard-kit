@@ -76,6 +76,10 @@ with two.
   and the logged time is the poll (up to about 30 s late), so two presses can look simultaneous. Say that rather
   than guess. Z-Wave and Zigbee switches report presses directly (and support multi-tap). Why: two lights going off
   0.1 s apart were first blamed on a voice command; it was the owner at the wall.
+- **A wall-switch press can be a condition:** a state change with no user and no parent context came from the
+  device. One rule here sets a light to 100% when it's switched on at the wall in Sleep mode, so a deliberate press
+  beats the dim motion level; motion-on only acts when the light is off, so the two don't fight. The caveat above
+  applies: on cloud-polled switches "no context" also covers the vendor app and voice.
 - **"The thermostat won't turn on"**: compare `hvac_action` with the set point and room temperature, then watch the
   logbook live while the owner repeats the action. Why: it was in Cool with the set point above the room, so it sat
   idle, and the earlier "off" came from the thermostat's own app.
@@ -110,6 +114,15 @@ with two.
   check the speakers' Wi-Fi network/VLAN or add them as known hosts. One missing member makes a whole speaker group
   unavailable. Why: six speakers dropped at one reload, and doorbell announcements played on two displays for days
   before anyone noticed.
+
+- Show volume up/down buttons when a media player reports no volume level (a streaming box on some TVs); a slider
+  has nothing to show.
+
+## Pending updates in the apps
+
+Publish one sensor listing pending updates for HA, add-on store components, network gear and the home server, and
+show it in Settings. A "check now" button calls a script (so any member can run it) that refreshes those update
+entities. Leave the car out. Why: refreshing its update entity polls a paid API and can reach a sleeping car.
 
 ## Govee lights
 

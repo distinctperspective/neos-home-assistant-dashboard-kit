@@ -59,7 +59,7 @@ One `createConnection` + `subscribeEntities` feeding a zustand store (`status`, 
 - Wait for HA's states before acting on them (a `loaded` flag). Why: starting background tracking before knowing
   which of a person's two phones should share made the wrong phone start.
 - Do locks and covers optimistically: show progress until HA reports the target state, and fail only after a
-  per-device timeout (lock 20 s, garage 40 s, car 45 s). The confirmation card and why those numbers are in
+  per-device timeout (lock 15 s, garage 30 s, car 45 s). The confirmation card and why those numbers are in
   `ui-behavior.md`.
 
 ## mobile_app registration
