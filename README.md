@@ -4,6 +4,8 @@
 Android app, an Android wall tablet, a macOS menu-bar app, an Apple TV app, an Apple Watch app and widgets — each one a
 real app, written for your house, looking exactly the way you want.
 
+⭐ **If this helps you, please hit the Star at the top of this page.** It's free, and it helps other people find the project.
+
 ☕ **If this helps you, please feel free to donate: [buymeacoffee.com/distinctperspective](https://buymeacoffee.com/distinctperspective)**
 
 <a href="https://buymeacoffee.com/distinctperspective"><img src="docs/buymeacoffee-qr.png" width="140" alt="QR code for buymeacoffee.com/distinctperspective"></a>
@@ -483,7 +485,12 @@ Read [`docs/STYLE.md`](docs/STYLE.md). Every rule needs its why; nothing identif
 
 ## Support this project
 
-This kit is free. If it helps you, please feel free to donate:
+This kit is free. Two ways to say thanks:
+
+**⭐ Star the project.** Hit the Star button at the top of this page. It costs nothing, and stars are how other
+Home Assistant users find it.
+
+**☕ Donate, if you'd like to:**
 
 **[buymeacoffee.com/distinctperspective](https://buymeacoffee.com/distinctperspective)**
 
