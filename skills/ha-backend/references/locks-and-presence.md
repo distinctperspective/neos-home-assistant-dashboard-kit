@@ -104,6 +104,9 @@ All three must hold, decided in HA:
 2. That person's `input_boolean.auto_unlock_<person>` is on. Off by default; only an admin can turn it on.
 3. Their phone has them home.
 
+**A photo fools the face match** (no live-face check), so the phone condition is the real safety, and a photo of
+someone already home still passes. Full setup and warnings: `server-services` skill, `face-unlock-setup.md`.
+
 Relock after 2 minutes. **Never weaken it to face-only** or to a looser phone rule without the owner asking. Why:
 the face score alone has named the wrong family member in the driveway (0.50).
 

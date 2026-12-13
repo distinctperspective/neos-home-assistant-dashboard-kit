@@ -133,6 +133,8 @@ Depending on what your house has (the inventory tells you):
 | Camera events with clips and a running clock | all | UniFi Protect |
 | Talk through the doorbell | phone, tablet | UniFi Protect doorbell + go2rtc |
 | Who's at the door, package checks | alerts on all | cameras + a machine that runs containers |
+| Face unlock at the front door (read the photo warning first) | door, alerts on all | the above + a lock + phone GPS presence |
+| Garage opens as you drive home | door, alerts on all | a garage cover, a driveway camera, phone GPS, the car's Bluetooth |
 | Locks and garage doors, always confirmed | all | a lock or garage cover |
 | Goodnight routine with a preview | all | lights + a lock or garage |
 | Family map, trips, phone battery and charging | all | people; the app's own background GPS |
@@ -210,12 +212,13 @@ No MCP? `start-here` has a fallback that collects the same inventory over SSH or
 |---|---|
 | [`start-here`](skills/start-here/SKILL.md) | MCP setup, read-only inventory, the "what you can build" report, a drafted config, prerequisites, the step-by-step tailoring loop, HA sign-in and roles, drift control and the drift check. |
 | [`ha-backend`](skills/ha-backend/SKILL.md) | The foundation: where logic lives, safe YAML changes (backup → check → reload), template sensors, command-line scripts, the mobile_app channel, websocket and recorder helpers. References: network, locks and presence, energy and utilities, weather, calendars, remote access, house modes. |
-| [`expo-phone-tablet`](skills/expo-phone-tablet/SKILL.md) | The Expo app: OTA updates and runtime fingerprints, background location as a Life360 replacement, push, charging status, the kiosk tablet, design conventions; iOS and Android notes. |
+| [`expo-phone-tablet`](skills/expo-phone-tablet/SKILL.md) | The Expo app: OTA updates and runtime fingerprints, background location as a Life360 replacement, the battery budget for tracking and how to measure it, push, charging status, the kiosk tablet, design conventions; iOS and Android notes. |
 | [`watch-widgets`](skills/watch-widgets/SKILL.md) | Watch app and widgets next to Expo: targets, sharing sign-in, timelines, guarded controls, testing. |
 | [`apple-swift-shared`](skills/apple-swift-shared/SKILL.md) | The macOS app in SwiftUI and how to split code so the Apple TV app compiles the same files. |
 | [`appletv-app`](skills/appletv-app/SKILL.md) | tvOS: remote and focus, live HLS cameras, picture in picture, keeping the screen on, pages and layouts, installing on a real Apple TV, simulator testing. |
 | [`cameras-protect`](skills/cameras-protect/SKILL.md) | UniFi Protect: low-latency live video, events and clips, a correct playback clock, talk-back, package checks. |
-| [`server-services`](skills/server-services/SKILL.md) | Services on a home server: face recognition, package detection, the go2rtc relay, server health. |
+| [`server-services`](skills/server-services/SKILL.md) | Services on a home server: face recognition and a step-by-step face-unlock setup, package detection, the go2rtc relay, server health. |
+| [`garage-auto-open`](skills/garage-auto-open/SKILL.md) | Opening the garage as someone drives home: the ways to detect an arrival compared, the combination that worked, the automation, safety rules, testing without driving. |
 | [`tesla`](skills/tesla/SKILL.md) | A Tesla and its Wall Connector: local "home" detection, charging display, software updates from the apps. |
 | [`design-language`](skills/design-language/SKILL.md) | The look on every surface, after the Tesla app (phone and iPad): tokens and hex values, gradients (the dusky horizon glow), type, panels, components and what may differ per surface. |
 | [`verify-on-device`](skills/verify-on-device/SKILL.md) | Checking every surface for real before calling something done. |
@@ -252,6 +255,11 @@ skills say "check this" where something came from documentation rather than a wo
   "Always". Phones report less when they're asleep or in Low Power mode.
 - **Phone charging status** updates when the phone sends a location or the app is open; neither OS wakes an app on
   plug-in.
+- **Face recognition can be fooled by a photo.** The matching has no live-face check. It is fine for naming people in
+  alerts; for a lock it needs a second fact a photo can't supply (the person's phone at home) or a camera that does
+  its own live-face check, which was not confirmed or tested here for any camera.
+- **Garage auto-open** was tuned on one driver, one car and one driveway. The distances and time windows are that
+  house's; measure your own.
 - **Low-latency cameras** need a relay; Home Assistant's own stream runs about 10 seconds behind.
 - **US-centric pieces:** the weather script uses the US National Weather Service; some utility integrations are
   regional.
@@ -266,6 +274,10 @@ skills say "check this" where something came from documentation rather than a wo
   setup this kit came from; closing it was the fix.
 - **Dedicated, least-privilege accounts.** A local-only admin just for MCP; a non-admin, local-only user for kiosk
   screens like the Apple TV. Never your own login.
+- **Automatic unlocking and opening are the riskiest things here.** Face unlock and garage auto-open let the house
+  open itself. Each needs several fresh, independent facts, a per-person switch that is off by default, an alert to
+  the household every time, and your own test (including holding a photo up to the door camera). Read
+  `server-services` → `face-unlock-setup.md` and the `garage-auto-open` skill before turning either on.
 - **Read-only first.** Use ha-mcp's `/readonly` URL for inventories and exploration.
 - **Secrets stay out of code.** Tokens and passwords go in git-ignored files (`TVSecrets.swift`, `secrets.env`,
   `secrets.yaml`) or the OS keychain. The apps' sample code never embeds them.
@@ -322,6 +334,9 @@ iXsystems or any other company named here. Product names are trademarks of their
 | Problem | Likely cause and fix |
 |---|---|
 | MCP calls time out | The client uses an address that no longer routes (often a public hostname after a port forward was closed). Test with `nc -z <host> <port>`; switch to the LAN address. |
+| The app uses too much battery | Count a day of location updates per phone and compare with how many moved it (`expo-phone-tablet` → `tracking-and-battery.md`). |
+| The garage didn't open on arrival | Read the automation's trace for the condition that failed; it is usually a stale phone fix or car-Bluetooth report (`garage-auto-open` → `automation.md`). |
+| Face unlock greeted someone but didn't unlock | Their phone hadn't been marked home yet, or the lock was asleep (`server-services` → `face-unlock-setup.md`, step 8). |
 | A phone "doesn't have" a new feature | OTA updates apply on the next app restart. Check which update the phone started on before debugging. |
 | Every OTA update rejected by installed apps | The runtime fingerprint changed (often from editing the root `.gitignore`). See `expo-phone-tablet` → `references/ota.md`. |
 | Apple TV remote stops working on a page | Something focusable (a map) took focus. Make it `.disabled(true)` and `.focusable(false)`. |

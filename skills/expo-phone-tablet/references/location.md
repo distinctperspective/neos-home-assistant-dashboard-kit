@@ -120,6 +120,9 @@ running.
 
 ## Battery and charging
 
+The full battery budget, the savings that backfired and how to measure are in `tracking-and-battery.md`. Read it
+before changing any pace.
+
 - Low battery (under 20%, not charging) lightens the precise paces.
 - Report charging as a phone sensor (see `ha-connection.md`): with every location send and while the app is open,
   only on change or every 30 minutes. Neither OS wakes the app on plug-in.

@@ -178,22 +178,13 @@ For "started", trigger on `sensor.car_charge_state` to `charging` with `for: "00
 
 ## Automation: open the garage on arrival
 
-Open only when all of these hold:
+The full comparison of ways, the conditions, the YAML and the debugging table are in the `garage-auto-open` skill.
+Two points are specific to the car:
 
-| Condition | Why |
-|---|---|
-| The driveway camera saw a vehicle or motion in the last minute | the car is actually there, not passing |
-| The driver's phone was on the car's Bluetooth in the last ~6 min | they're in the car, not walking home |
-| Their last phone fix is under 3 min old and within ~0.3 mi of home | fresh and close, without waiting for HA's "home" |
-| They had been away more than 3 min | it never opens while they back out |
-| The door is closed and a per-person switch is on | off by default; the owner opts each person in |
-
-- **Don't require HA to have marked them home.** Why: the first version did; the phone went quiet for 4 minutes while
-  switching from cellular to home Wi-Fi about 330 m out, and the door stayed shut. With the near-home fix rule it
-  opened about 14 s after the car reached the driveway.
-- **Don't use the car's cloud location.** It is polled about every 5 minutes, far too slow for a driveway.
-- The phone app reports the audio route (car Bluetooth or not) and refreshes it every minute while connected. That's
-  one of the few things only the device knows; HA does the deciding.
+- **Don't use the car's cloud location.** It is polled about every 5 minutes, far too slow for a driveway, and waking
+  the car to refresh it costs an API command and battery.
+- The driver's phone reports the car's Bluetooth (the audio route), refreshed once a minute while connected. That is
+  the "which car" signal; HA does the deciding.
 
 ## Garage camera check (optional)
 

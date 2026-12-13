@@ -1,6 +1,6 @@
 ---
 name: expo-phone-tablet
-description: This skill should be used when building or changing an Expo / React Native (Expo Router) app that is a custom Home Assistant front end on iPhone, Android phones and an Android wall tablet. It covers EAS Update and the fingerprint runtime, signing in to HA (home address first, Nabu Casa fallback), mobile_app registration and webhooks, background location as a Life360 replacement, Expo push through an HA script, Android release builds and wireless adb, the always-on tablet (idle screen, keep-awake, a Three.js floor plan in a WebView), shared design rules, and gestures, loading and confirm-with-progress actions. Use it when the user says "publish the phone update", "the update didn't show up", "family location", "geofence", "background GPS", "push alert", "install the APK", "adb", "tablet idle screen", "fingerprint changed", "the simulator didn't pick up changes" or "the swipe doesn't work".
+description: This skill should be used when building or changing an Expo / React Native (Expo Router) app that is a custom Home Assistant front end on iPhone, Android phones and an Android wall tablet. It covers EAS Update and the fingerprint runtime, signing in to HA (home address first, Nabu Casa fallback), mobile_app registration and webhooks, background location as a Life360 replacement, Expo push through an HA script, Android release builds and wireless adb, the always-on tablet (idle screen, keep-awake, a Three.js floor plan in a WebView), shared design rules, and gestures, loading and confirm-with-progress actions. Use it when the user says "publish the phone update", "the update didn't show up", "family location", "geofence", "background GPS", "battery drain", "the app uses too much battery", "tracking", "push alert", "install the APK", "adb", "tablet idle screen", "fingerprint changed", "the simulator didn't pick up changes" or "the swipe doesn't work".
 ---
 
 # Expo phone and tablet app for Home Assistant
@@ -12,10 +12,11 @@ Read the matching reference before you change that area:
 
 | Working on | Read |
 | --- | --- |
-| Publishing JS, runtimes, "the update didn't arrive" | `references/demo-mode.md` | A display-only demo mode for shareable screenshots, and the ways it leaked or broke things |
-| `references/ota.md` |
+| Publishing JS, runtimes, "the update didn't arrive" | `references/ota.md` |
+| A display-only demo mode for shareable screenshots, and the ways it leaked or broke things | `references/demo-mode.md` |
 | Sign-in, the websocket store, mobile_app, webhooks, phone sensors | `references/ha-connection.md` |
 | Background location, geofences, trips, the backlog | `references/location.md` |
+| The battery budget for tracking: what costs power, savings that backfired, how to measure | `references/tracking-and-battery.md` |
 | iOS builds, Apple's background rules, the native sender | `references/ios.md` |
 | Android builds, adb, APK installs, foreground service | `references/android.md` |
 | The docked tablet, idle screen, 3D plan WebView | `references/tablet-kiosk.md` |

@@ -3,6 +3,11 @@
 Local matching with InsightFace `buffalo_l` (detection + recognition only) on CPU, `det_size=(640, 640)`. The same
 model Immich uses, so Immich's stored embeddings compare directly if you ever read them.
 
+> **A photo can fool this.** The model matches 2D pictures and has no live-face check: a printed photo or a phone screen
+> showing an enrolled person matches like the real person. Fine for naming people in alerts. For a lock, require a
+> second fact a photo can't supply (their phone at home) or a camera that does its own live-face check, confirmed and
+> tested for your model. Setup, in order, with the warnings: `face-unlock-setup.md`.
+
 ## Keep the stream open
 
 - Open each camera's RTSP stream at start and keep it open, reconnecting on its own (2 s pause between tries).
@@ -120,7 +125,8 @@ First run over 30 days was 809 clips. `--count` reports how many events there ar
 
 All of: a face match strong enough for the number of agreeing frames, that person's
 `input_boolean.auto_unlock_<person>` is on (off by default, set by the owner), and their phone's location has them
-home. Then unlock and relock after 2 minutes. A printed photo passes the face check; the phone check is the safety.
+home. Then unlock and relock after 2 minutes. A printed photo passes the face check; the phone check is the safety,
+and it doesn't cover a photo of someone who is already home.
 Never drop a condition without the owner's say.
 
 | Agreeing frames | Minimum score |

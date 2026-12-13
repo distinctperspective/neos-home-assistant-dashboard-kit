@@ -1,6 +1,6 @@
 ---
 name: server-services
-description: This skill should be used when building, deploying or debugging companion services on a home server (TrueNAS SCALE custom apps, Docker compose) that back a Home Assistant setup, such as local face recognition at the door or driveway, package detection with a vision model, a go2rtc relay for doorbell talk-back and low-latency HLS, server health (CPU, memory, temperatures, pools, VM graphs) published to HA, or HA itself running as a VM on the server. Use it when the user says "redeploy the faces app", "train faces", "who's at the door is wrong", "false package alert", "doorbell talk doesn't work", "TrueNAS sensor is offline", or "the HA VM can't reach the NAS".
+description: This skill should be used when building, deploying or debugging companion services on a home server (TrueNAS SCALE custom apps, Docker compose) that back a Home Assistant setup, such as local face recognition at the door or driveway, package detection with a vision model, a go2rtc relay for doorbell talk-back and low-latency HLS, server health (CPU, memory, temperatures, pools, VM graphs) published to HA, or HA itself running as a VM on the server. Use it when the user says "redeploy the faces app", "train faces", "who's at the door is wrong", "false package alert", "doorbell talk doesn't work", "TrueNAS sensor is offline", or "the HA VM can't reach the NAS". Use it too when the user says "set up face recognition", "face unlock", "unlock the door by face" or "can a photo fool it".
 ---
 
 # Server services behind Home Assistant
@@ -15,6 +15,7 @@ Read the reference that matches the task before changing anything:
 | --- | --- |
 | How a service and HA talk, networking when HA is a VM on the same box | `references/architecture.md` |
 | Build, deploy, redeploy, secrets, backups, limits, logs on TrueNAS | `references/deploy-truenas.md` |
+| Setting up door face recognition and face unlock, step by step, with the photo warning | `references/face-unlock-setup.md` |
 | Face matching, thresholds, training, review pages, alerts, auto-unlock | `references/faces.md` |
 | Package detection, vision-model confirmation, snapshot classifiers | `references/vision-checks.md` |
 | go2rtc relay: doorbell talk-back, relay streams | `references/talk-relay.md` |

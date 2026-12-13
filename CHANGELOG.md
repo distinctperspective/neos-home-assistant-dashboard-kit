@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 — 2026-12-13
+
+- New skill `garage-auto-open`: the ways to detect an arrival compared, the four-signal combination that worked, the
+  automation, safety rules, and a table for "it didn't open".
+- `server-services`: `face-unlock-setup.md`, a step-by-step path from a doorbell camera to face unlock, with a
+  warning that a photo fools face matching unless the camera does its own live-face check, and a photo test to run
+  with the owner.
+- `expo-phone-tablet`: `tracking-and-battery.md`, the battery budget for location tracking: what costs power, where
+  to spend it, the savings that backfired, and a command that counts a day of updates per phone.
+- README: the two automatic-opening features, their limits and the photo warning under Limitations and Security.
+- Fixed a broken row in the `expo-phone-tablet` skill's reference table.
+
 ## 0.5.1 — 2026-12-13
 
 - README opens with what the kit is and is not: it builds your own native apps with fully custom dashboards; it is not

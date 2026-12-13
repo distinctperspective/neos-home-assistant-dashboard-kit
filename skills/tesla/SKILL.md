@@ -93,7 +93,7 @@ Entity ids below assume the car's device is named `car` (`sensor.car_battery_lev
     charge when the estimate passed zero before the car's next refresh and jumped back.
 22. Open the garage on arrival from the phone's fresh fix, car Bluetooth and the driveway camera, never by waiting for
     HA to mark the driver home or for the car's cloud location. The phone went quiet for 4 minutes switching to home
-    Wi-Fi and the door stayed shut; the full condition list is in `references/ha-package.md`.
+    Wi-Fi and the door stayed shut; the full condition list is in the `garage-auto-open` skill.
 
 ## Workflow
 
