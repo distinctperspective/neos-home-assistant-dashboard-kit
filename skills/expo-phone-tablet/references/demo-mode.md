@@ -31,4 +31,8 @@ Rules, each from a real miss:
 - **Audit screenshots with OCR, then by eye, before they are committed** (`scripts/scrub-check.sh` reads image text on
   macOS). Publishing first and auditing after meant rewriting history, and the host still keeps the removed commit
   reachable by its id until support purges it or the repository is recreated.
+- **A simulator pop-up can sit on every shot.** Pairing a watch simulator left a "Sync Stalled" alert over five phone
+  screenshots; look at the retakes, not just their OCR.
+- **Baked-in labels stay real.** A 3D floor plan's room labels lived inside its bundled page, out of demo mode's
+  reach; that screen was replaced with another rather than shared.
 - Turn demo mode off on every device afterwards and confirm the real screen is back.

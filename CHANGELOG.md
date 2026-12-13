@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-13
+
+- 36 screenshots (Apple TV, iPhone, Android wall tablet, Mac, Apple Watch) in `docs/screenshots/`, taken in demo mode
+  and audited before commit: text read by OCR and checked like any other file, every map looked at by eye.
+- `scripts/scrub-check.sh` now reads the text inside images.
+
 ## 0.4.0 — 2026-12-13
 
 - New `design-language` skill: the visual language across surfaces, after the Tesla app — color tokens, gradients,

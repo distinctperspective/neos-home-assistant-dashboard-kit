@@ -14,6 +14,7 @@ it, because those are what save you a week.
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [How it works](#how-it-works)
 - [Principles](#principles)
 - [What you can build](#what-you-can-build)
@@ -32,6 +33,18 @@ it, because those are what save you a week.
 - [License and acknowledgments](#license-and-acknowledgments)
 
 ---
+
+## Screenshots
+
+From the setup this kit came from, in demo mode (names, places, routes, calendars, providers and device names are stand-ins). [All 36 →](docs/screenshots/README.md)
+
+<img src="docs/screenshots/apple-tv/01-home.jpg" width="100%" alt="Apple TV: six cameras over the status band">
+
+<img src="docs/screenshots/iphone/02-family.jpg" width="24%" alt="iPhone: family map"> <img src="docs/screenshots/iphone/04-car.jpg" width="24%" alt="iPhone: car"> <img src="docs/screenshots/iphone/10-network.jpg" width="24%" alt="iPhone: internet"> <img src="docs/screenshots/iphone/09-energy.jpg" width="24%" alt="iPhone: energy">
+
+<img src="docs/screenshots/android-tablet/01-home.jpg" width="49%" alt="Android wall tablet: the house"> <img src="docs/screenshots/mac/01-home.jpg" width="49%" alt="Mac app: home">
+
+<img src="docs/screenshots/apple-tv/07-family.jpg" width="49%" alt="Apple TV: family map"> <img src="docs/screenshots/apple-tv/05-camera-events.jpg" width="49%" alt="Apple TV: camera events">
 
 ## How it works
 
