@@ -4,6 +4,8 @@
 Android app, an Android wall tablet, a macOS menu-bar app, an Apple TV app, an Apple Watch app and widgets — each one a
 real app, written for your house, looking exactly the way you want.
 
+☕ **If this helps you, please feel free to donate: [buymeacoffee.com/distinctperspective](https://buymeacoffee.com/distinctperspective)**
+
 ## What this is, and what it is not
 
 **This is not a Home Assistant plugin.** It isn't an add-on, an integration, a HACS card, a theme or a Lovelace
