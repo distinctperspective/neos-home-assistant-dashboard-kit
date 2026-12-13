@@ -185,6 +185,7 @@ No MCP? `start-here` has a fallback that collects the same inventory over SSH or
 | [`cameras-protect`](skills/cameras-protect/SKILL.md) | UniFi Protect: low-latency live video, events and clips, a correct playback clock, talk-back, package checks. |
 | [`server-services`](skills/server-services/SKILL.md) | Services on a home server: face recognition, package detection, the go2rtc relay, server health. |
 | [`tesla`](skills/tesla/SKILL.md) | A Tesla and its Wall Connector: local "home" detection, charging display, software updates from the apps. |
+| [`design-language`](skills/design-language/SKILL.md) | The look on every surface, after the Tesla app (phone and iPad): tokens and hex values, gradients (the dusky horizon glow), type, panels, components and what may differ per surface. |
 | [`verify-on-device`](skills/verify-on-device/SKILL.md) | Checking every surface for real before calling something done. |
 
 ## What it was built and tested on

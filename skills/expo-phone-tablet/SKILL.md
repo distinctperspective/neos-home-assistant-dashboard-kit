@@ -12,7 +12,8 @@ Read the matching reference before you change that area:
 
 | Working on | Read |
 | --- | --- |
-| Publishing JS, runtimes, "the update didn't arrive" | `references/ota.md` |
+| Publishing JS, runtimes, "the update didn't arrive" | `references/demo-mode.md` | A display-only demo mode for shareable screenshots, and the ways it leaked or broke things |
+| `references/ota.md` |
 | Sign-in, the websocket store, mobile_app, webhooks, phone sensors | `references/ha-connection.md` |
 | Background location, geofences, trips, the backlog | `references/location.md` |
 | iOS builds, Apple's background rules, the native sender | `references/ios.md` |

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-13
+
+- New `design-language` skill: the visual language across surfaces, after the Tesla app — color tokens, gradients,
+  type scale, panels, components, per-surface rules and the drift already found between surfaces.
+- `expo-phone-tablet`: demo mode for shareable screenshots, and the ways it leaked or broke things.
+
 ## 0.3.0 — 2026-12-13
 
 - Lessons learned baked in: the full build history (about 3,000 owner messages over six weeks) was mined for
