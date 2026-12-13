@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 — 2026-12-13
+
+- README: a "Support this project" section with the donation link and QR code.
+
 ## 0.6.1 — 2026-12-13
 
 - The photo warning now names what has a live-face check and what doesn't: UniFi Access Face Unlock (Secure or Most

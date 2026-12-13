@@ -49,6 +49,7 @@ Assistant, the developer accounts and a Mac; you end up with apps that exist now
 - [Troubleshooting](#troubleshooting)
 - [Updating the kit](#updating-the-kit)
 - [Contributing](#contributing)
+- [Support this project](#support-this-project)
 - [License and acknowledgments](#license-and-acknowledgments)
 
 ---
@@ -360,6 +361,16 @@ Changes are listed in [`CHANGELOG.md`](CHANGELOG.md). Skills are versioned with 
 Read [`docs/STYLE.md`](docs/STYLE.md). Every rule needs its why; nothing identifying or secret goes in. Run
 `scripts/install-hooks.sh` once so the pre-commit scrub check runs, and put the words specific to your own house
 (names, places, device names) in `.scrub-denylist` — it's git-ignored, so the list itself never leaves your machine.
+
+## Support this project
+
+This kit is free. If it helps you, please feel free to donate:
+
+**[buymeacoffee.com/distinctperspective](https://buymeacoffee.com/distinctperspective)**
+
+<a href="https://buymeacoffee.com/distinctperspective"><img src="docs/buymeacoffee-qr.png" width="180" alt="QR code for buymeacoffee.com/distinctperspective"></a>
+
+Donations go toward developer accounts, test devices and the time spent testing on real hardware.
 
 ## License and acknowledgments
 
