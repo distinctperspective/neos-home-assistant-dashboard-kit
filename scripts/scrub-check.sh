@@ -8,7 +8,9 @@ files=$(git ls-files -co --exclude-standard | grep -v -E '^(scripts/scrub-check\
 fail=0
 check() { # label, extended regex, [grep flags]
   local hits
-  hits=$(echo "$files" | xargs grep -n -E ${3:-} "$2" 2>/dev/null | grep -v 'scrub-ok' | head -20)
+  # 127.0.0.1 and 0.0.0.0 are "this machine" / "any address", never someone's network.
+  hits=$(echo "$files" | xargs grep -n -E ${3:-} "$2" 2>/dev/null | grep -v 'scrub-ok' \
+    | { if [ "$1" = "IPv4 address" ]; then grep -v -E '(^|[^0-9])(127\.0\.0\.1|0\.0\.0\.0)([^0-9]|$)'; else cat; fi; } | head -20)
   if [ -n "$hits" ]; then echo "✗ $1:"; echo "$hits" | sed 's/^/    /'; fail=1; fi
 }
 # Not a version pin like ==4.10.0.84 (preceded by = . - or a letter).

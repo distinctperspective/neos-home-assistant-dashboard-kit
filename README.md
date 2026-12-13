@@ -1,37 +1,317 @@
 # Home Assistant apps kit
 
-Claude Code skills for building your own Home Assistant front ends on **iOS, Android, macOS and Apple TV** — and the
-Home Assistant side that makes them simple. Distilled from building one: every rule carries the failure that taught
-it.
+**Claude Code skills for building your own Home Assistant apps** — an iPhone and Android app, an Android wall tablet, a
+macOS menu-bar app, an Apple TV app, Apple Watch and widgets — plus the Home Assistant setup that keeps them simple.
 
-## Skills
+It isn't an app you install. It's what Claude Code needs to know to build *your* apps against *your* house: the
+architecture, the order of operations, and above all the gotchas. Every rule in it carries the failure that taught
+it, because those are what save you a week.
 
-| Skill | Use it for |
-|---|---|
-| `ha-backend` | The foundation: HA decides, apps display. Packages, template sensors, scripts, the mobile_app channel, recorder and websocket access, safe YAML changes. References for network, locks & presence, energy, weather, calendars, remote access, house modes. |
-| `expo-phone-tablet` | The Expo / React Native app for iPhone, Android phones and an Android kiosk tablet: OTA and runtime fingerprints, background location, push, charging status, design conventions. |
-| `watch-widgets` | Apple Watch and iOS widgets / App Intents alongside the Expo app. |
-| `apple-swift-shared` | A native macOS menu-bar app in SwiftUI whose code is shared with the Apple TV app. |
-| `appletv-app` | The tvOS app: remote and focus, live HLS cameras, picture in picture, keeping the screen on, pages and layouts, installing and testing. |
-| `cameras-protect` | UniFi Protect cameras: low-latency live video, events and clips, playback clocks, talk-back, package checks. |
-| `server-services` | Companion services on a home server: face recognition, package detection, a go2rtc relay, server health. |
-| `tesla` | A Tesla and its Wall Connector: local "home" detection, charging display, software updates from the apps. |
-| `verify-on-device` | Checking each surface for real before saying it works. |
+> **Use at your own risk.** This kit helps an AI agent read and change a live smart home, including locks, garage
+> doors and alarms. Read [Safety and liability](#safety-and-liability) before you start.
 
-Start with `ha-backend`; it sets the rule the others build on.
+---
 
-## Install
+## Contents
 
-```bash
-# in Claude Code
-/plugin marketplace add distinctperspective/home-assistant-apps-kit
-/plugin install home-assistant-apps
+- [How it works](#how-it-works)
+- [Principles](#principles)
+- [What you can build](#what-you-can-build)
+- [What you need](#what-you-need)
+- [Getting started](#getting-started)
+- [The skills](#the-skills)
+- [What it was built and tested on](#what-it-was-built-and-tested-on)
+- [Limitations](#limitations)
+- [Security](#security)
+- [Privacy](#privacy)
+- [Costs](#costs)
+- [Safety and liability](#safety-and-liability)
+- [Troubleshooting](#troubleshooting)
+- [Updating the kit](#updating-the-kit)
+- [Contributing](#contributing)
+- [License and acknowledgments](#license-and-acknowledgments)
+
+---
+
+## How it works
+
+```
+                 ┌──────────────────────────────────────────────┐
+                 │               Home Assistant                 │
+                 │  decides: rules, schedules, who's home,      │
+                 │  alerts, computed values published as        │
+                 │  entities (template sensors, scripts)        │
+                 └───────▲───────────────▲──────────────▲───────┘
+           websocket +   │               │ mobile_app   │ MCP (ha-mcp)
+           services      │               │ webhooks     │
+   ┌──────────────┬──────┴───────┬───────┴──────┐   ┌───┴──────────────┐
+   │ Phone/tablet │  Mac app     │  Apple TV    │   │   Claude Code    │
+   │ (Expo)       │  (SwiftUI)   │  (SwiftUI)   │   │  + these skills  │
+   │ watch/widgets│              │              │   │  builds & changes│
+   └──────────────┴──────────────┴──────────────┘   │  all of the left │
+        apps display and control; formatting only    └──────────────────┘
+                 ▲
+   go2rtc relay, face/package service on a home server (optional)
 ```
 
-Then copy `templates/CLAUDE.md` into your project and `templates/config.example.yaml` to `config.local.yaml`
-(git-ignored) with your own entity ids.
+1. **Home Assistant decides, the apps display.** Every fact and rule lives in Home Assistant once, published as an
+   entity. The apps only format states and call services, so five front ends never disagree and most changes need no
+   app update. This one rule shapes everything else in the kit.
+2. **Claude Code connects to Home Assistant through MCP** ([ha-mcp](https://github.com/homeassistant-ai/ha-mcp)), so
+   it can read the house and make careful changes directly.
+3. **The `start-here` skill inventories your house** and tells you which features you can build now, what the others
+   need, and where to begin.
+4. **Each surface has its own skill** with the conventions and pitfalls for that platform. They share code where the
+   platforms allow (the Mac and Apple TV apps compile the same Swift files).
+
+## Principles
+
+The kit is opinionated about three things, because they're what kept five apps working as one:
+
+1. **Home Assistant is the source of truth.** Every fact and rule lives in HA (template sensors, helpers, scripts,
+   automations), described with its why. The apps only display and control. A rule written in an app is a rule
+   written five times.
+2. **Home Assistant is the identity and role provider.** People sign in to the apps with their own HA accounts
+   (HA's OAuth login); admin, member and kiosk come from HA's users and people. No separate user database, no app
+   passwords. Kiosk screens get a local-only, non-admin HA user.
+3. **Drift stays near zero.** Drift is any difference between surfaces you didn't choose: a feature on the phone
+   but not the Mac, a different colour or threshold, an entity id that changed in one app. A feature may be missing
+   from a surface only **on purpose** (the TV has no keyboard) or **by role** (admin-only, from HA's user roles), and
+   the reason is written in a feature matrix (`templates/FEATURES.md`). Shared code where platforms allow (Mac and
+   Apple TV compile the same Swift; phone and tablet are one Expo app), one entity list per codebase, every change
+   rolled to every surface, and a drift check that lists unexplained gaps and stale or out-of-step entity ids.
+
+And one way of working: **every house is different**, so the kit researches yours and builds with you one confirmed
+step at a time, instead of handing you a fixed app.
+
+## What you can build
+
+Depending on what your house has (the inventory tells you):
+
+| Feature | Surfaces | Needs in Home Assistant |
+|---|---|---|
+| Your own phone and tablet app | iPhone, Android | anything (lights at least) |
+| Mac menu-bar panel | macOS | anything |
+| Watch app and home-screen widgets | watchOS, iOS | anything |
+| Apple TV dashboard: cameras, status band, quick actions, family map | tvOS | a camera |
+| Live cameras about 2 s behind real time | all | cameras; a go2rtc relay for low latency |
+| Camera events with clips and a running clock | all | UniFi Protect |
+| Talk through the doorbell | phone, tablet | UniFi Protect doorbell + go2rtc |
+| Who's at the door, package checks | alerts on all | cameras + a machine that runs containers |
+| Locks and garage doors, always confirmed | all | a lock or garage cover |
+| Goodnight routine with a preview | all | lights + a lock or garage |
+| Family map, trips, phone battery and charging | all | people; the app's own background GPS |
+| Thermostat, room temperatures and humidity | all | a climate entity |
+| Weather from any NWS station | all | a weather entity (US) |
+| Energy, water and gas cards | all | Energy dashboard sources |
+| Tesla: charging, picture by state, updates from the apps | all | Tesla Fleet / Teslemetry / Tessie |
+| Network status, new-device guard, internet failover | all | UniFi Network |
+| Room presence | all | occupancy sensors |
+| Home server health | all | TrueNAS / Proxmox / Unraid / Synology integration |
+
+## What you need
+
+**Minimum**
+
+- **Home Assistant 2026.12.1 or newer** (for the HA-MCP integration). Home Assistant OS or Supervised is easiest:
+  add-ons (SSH, ha-mcp app, go2rtc) need the Supervisor. Container and Core installs work through the uvx/Docker
+  ha-mcp and a token, with more manual steps.
+- **Claude Code** with a plan that can run long agentic sessions.
+- **A Mac** for anything Apple (Xcode is macOS-only). Linux works for the Android app and Home Assistant work.
+- **Admin access to your Home Assistant**, through a dedicated local-only account for the MCP server.
+
+**Per surface**
+
+| Surface | You also need |
+|---|---|
+| iPhone app, watch, widgets | Apple Developer Program membership, Xcode, an Expo account (EAS Build / Update) |
+| Android phone or tablet | Android Studio (or EAS Build), a device with developer mode and wireless debugging |
+| Mac app | Xcode command-line tools; signing identity for a stable install |
+| Apple TV app | Xcode, xcodegen (`brew install xcodegen`), an Apple TV on the same network, Developer Program membership |
+| Cameras about 2 s behind | a go2rtc relay (add-on or container) |
+| Faces, packages, relay on a server | a machine that runs containers (TrueNAS SCALE, Docker host); a vision API key for package checks |
+| Tesla | the Tesla Fleet integration set up in Home Assistant (developer account and key pairing) |
+
+**Accounts and tools only you can set up.** Claude can write all the code and guide each step, but native apps
+reach your devices through accounts in your name. Before building a surface, set up its prerequisites
+([checklist](skills/start-here/references/prerequisites.md)): an Apple Developer Program membership, Xcode with the
+iOS / watchOS / tvOS simulators, developer mode and pairing on each device, an Expo account for EAS, Android Studio
+with developer options and wireless debugging on Android devices, and a Firebase project for Android push.
+
+**Not supported:** Windows as the development machine (the scripts are POSIX shell and the Apple tooling is macOS-only),
+Google TV / Android TV apps, and HomeKit as the data source.
+
+## Getting started
+
+1. **Install the plugin in Claude Code**
+   ```text
+   /plugin marketplace add distinctperspective/home-assistant-apps-kit
+   /plugin install home-assistant-apps
+   ```
+   (Private repository: your GitHub account needs access.)
+2. **Connect Claude Code to Home Assistant with MCP.** Follow
+   [`skills/start-here/references/mcp-setup.md`](skills/start-here/references/mcp-setup.md): install HA-MCP, make a
+   local-only admin account for it, then
+   ```bash
+   claude mcp add --transport http -s user home-assistant "http://<ha-ip>:<port>/private_<secret>"
+   ```
+   Use the home-network address, not a public hostname, and never commit the URL: it is a password.
+3. **Set up the prerequisites** for the surfaces you want
+   ([checklist](skills/start-here/references/prerequisites.md)).
+4. **Ask Claude: "What can I build with my Home Assistant?"** The `start-here` skill inventories the house (read
+   only), writes `~/.ha-apps-kit/report.md` and a draft `~/.ha-apps-kit/config.local.yaml`, and walks you through the
+   results.
+5. **Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) into your app project** and edit it. It holds the working rules
+   the skills assume (Home Assistant decides, verify on the device, never press real controls to test).
+6. **Pick a feature and build it together.** Claude researches your integrations, proposes what Home Assistant will
+   publish and what each surface will show, waits for your OK, builds HA first, then each surface, verifies each one,
+   and runs the drift check. Start with `ha-backend` conventions, then the phone app, then cameras and the rest.
+
+No MCP? `start-here` has a fallback that collects the same inventory over SSH or a websocket token.
+
+## The skills
+
+| Skill | What it covers |
+|---|---|
+| [`start-here`](skills/start-here/SKILL.md) | MCP setup, read-only inventory, the "what you can build" report, a drafted config, prerequisites, the step-by-step tailoring loop, HA sign-in and roles, drift control and the drift check. |
+| [`ha-backend`](skills/ha-backend/SKILL.md) | The foundation: where logic lives, safe YAML changes (backup → check → reload), template sensors, command-line scripts, the mobile_app channel, websocket and recorder helpers. References: network, locks and presence, energy and utilities, weather, calendars, remote access, house modes. |
+| [`expo-phone-tablet`](skills/expo-phone-tablet/SKILL.md) | The Expo app: OTA updates and runtime fingerprints, background location as a Life360 replacement, push, charging status, the kiosk tablet, design conventions; iOS and Android notes. |
+| [`watch-widgets`](skills/watch-widgets/SKILL.md) | Watch app and widgets next to Expo: targets, sharing sign-in, timelines, guarded controls, testing. |
+| [`apple-swift-shared`](skills/apple-swift-shared/SKILL.md) | The macOS app in SwiftUI and how to split code so the Apple TV app compiles the same files. |
+| [`appletv-app`](skills/appletv-app/SKILL.md) | tvOS: remote and focus, live HLS cameras, picture in picture, keeping the screen on, pages and layouts, installing on a real Apple TV, simulator testing. |
+| [`cameras-protect`](skills/cameras-protect/SKILL.md) | UniFi Protect: low-latency live video, events and clips, a correct playback clock, talk-back, package checks. |
+| [`server-services`](skills/server-services/SKILL.md) | Services on a home server: face recognition, package detection, the go2rtc relay, server health. |
+| [`tesla`](skills/tesla/SKILL.md) | A Tesla and its Wall Connector: local "home" detection, charging display, software updates from the apps. |
+| [`verify-on-device`](skills/verify-on-device/SKILL.md) | Checking every surface for real before calling something done. |
+
+## What it was built and tested on
+
+Distilled from one real household setup built over several months (late 2026). Versions at the time of writing:
+
+| Piece | Version |
+|---|---|
+| Home Assistant Core / HA OS | 2026.12.2 / 18.4 (in a VM on TrueNAS SCALE 24.10) |
+| ha-mcp | 9.5.0 |
+| Expo SDK / React Native / Expo Router | 58 / 0.88 / 58 |
+| macOS / Xcode / Swift | 26.4 / 26.6 / 6.3 |
+| iOS / tvOS SDKs | 26.5 / 26.5 |
+| Devices | recent iPhones (Pro Max sizes), a OnePlus Android phone, a Google Pixel Tablet as the wall kiosk, Apple TV 4K (3rd generation), Apple silicon Macs |
+| Cameras | UniFi Protect (doorbell + five cameras), go2rtc relay on the home server |
+| Car | Tesla via the Tesla Fleet integration, Tesla Wall Connector |
+
+Other hardware and versions should work where the platform is the same, but **only the above was tested**. The
+skills say "check this" where something came from documentation rather than a working setup.
+
+## Limitations
+
+- **One house's experience.** The skills generalize what worked here; your integrations, devices and network will
+  differ. The inventory adapts the plan to your house, but expect to adjust.
+- **The AI does the building.** Quality depends on the model, your plan, and how carefully you review its work.
+  The skills reduce mistakes; they don't remove them.
+- **Fast-moving platforms.** Expo, Home Assistant, ha-mcp and Apple's SDKs change every few months. The skills tell
+  Claude to read current docs before using an API, but specific steps can go stale.
+- **Apple distribution.** Building for iPhone, Watch and Apple TV means a paid Apple Developer account. Apps are for
+  your own household (development, TestFlight or ad hoc), not the App Store.
+- **Background location** depends on iOS and Android rules that change, and on each person keeping location set to
+  "Always". Phones report less when they're asleep or in Low Power mode.
+- **Phone charging status** updates when the phone sends a location or the app is open; neither OS wakes an app on
+  plug-in.
+- **Low-latency cameras** need a relay; Home Assistant's own stream runs about 10 seconds behind.
+- **US-centric pieces:** the weather script uses the US National Weather Service; some utility integrations are
+  regional.
+- **No Windows** development, no Android TV, no HomeKit.
+
+## Security
+
+- **The MCP URL is a password.** Anyone with it can control your house. Keep it in Claude Code's user config
+  (`-s user`), never in a repository, chat, screenshot or issue.
+- **Local network only.** Don't port-forward the MCP server, Home Assistant, the relay or any service. If you need
+  access away from home, use Nabu Casa or a reverse proxy with sign-in. A network scan flagged an open MCP port in the
+  setup this kit came from; closing it was the fix.
+- **Dedicated, least-privilege accounts.** A local-only admin just for MCP; a non-admin, local-only user for kiosk
+  screens like the Apple TV. Never your own login.
+- **Read-only first.** Use ha-mcp's `/readonly` URL for inventories and exploration.
+- **Secrets stay out of code.** Tokens and passwords go in git-ignored files (`TVSecrets.swift`, `secrets.env`,
+  `secrets.yaml`) or the OS keychain. The apps' sample code never embeds them.
+- **Back up before changing.** Every Home Assistant file change is backed up first, checked, then reloaded. Restarts
+  only with your OK.
+- **Keep things updated:** Home Assistant, ha-mcp, add-ons, camera firmware and the apps.
+- See [`SECURITY.md`](SECURITY.md) for reporting problems.
+
+## Privacy
+
+- The inventory lists your people, devices and places. It's written to `~/.ha-apps-kit/` (mode 700), outside every
+  repository, and nothing in the kit sends it anywhere.
+- When you use Claude Code, what Claude reads from your Home Assistant is sent to Anthropic as part of the
+  conversation, under your plan's data terms. Use the read-only MCP URL when you only need to look.
+- Family location stays in your Home Assistant (no Life360 or other cloud). Face recognition runs on your own
+  server. Package checks send a camera snapshot to a vision API (Gemini) only after a delivery visit.
+- This repository is scrubbed: a pre-commit check blocks IPs, tokens, keys, emails, VINs, MAC addresses, device ids
+  and the words in your own git-ignored `.scrub-denylist`.
+
+## Costs
+
+| Item | Cost |
+|---|---|
+| Claude Code | your Anthropic plan; long build sessions use a lot of tokens |
+| Apple Developer Program | yearly membership, needed for iPhone, Watch and Apple TV installs |
+| Expo EAS | free tier covers small builds and updates; heavier use is paid |
+| Nabu Casa | optional subscription for remote access |
+| Tesla Fleet API | billed per call (wake, commands, some data); the skills avoid needless calls |
+| Vision API for package checks | per image; the skills only call it after a delivery visit |
+| Hardware | whatever you already have; a home server only for the optional services |
+
+## Safety and liability
+
+**This kit is provided "as is", without warranty of any kind. You use it entirely at your own risk.**
+
+- It helps an AI agent change a live home: locks, garage doors, alarms, climate, lights, network equipment. Mistakes
+  can lock people out, leave doors open, disable security, or cause property damage. **You are responsible for
+  every change made to your home and devices.**
+- Review what Claude proposes before approving it, especially anything that moves, unlocks or disables something.
+- The skills tell Claude never to press real controls to test and to confirm actions on locks and garage doors, but
+  instructions can be ignored or misapplied. Keep physical keys and manual overrides working.
+- Don't rely on anything built with this kit for life safety (smoke, CO, medical, security monitoring). Use certified
+  devices and services for that.
+- Location, camera and presence features process personal data about the people in your home. Get their consent and
+  follow the laws where you live.
+- The authors and contributors aren't liable for any damage, loss, injury or claim arising from use of this kit or
+  anything built with it. See [`LICENSE`](LICENSE).
+
+Not affiliated with or endorsed by Home Assistant / Nabu Casa, Anthropic, Apple, Google, Expo, Ubiquiti, Tesla,
+iXsystems or any other company named here. Product names are trademarks of their owners.
+
+## Troubleshooting
+
+| Problem | Likely cause and fix |
+|---|---|
+| MCP calls time out | The client uses an address that no longer routes (often a public hostname after a port forward was closed). Test with `nc -z <host> <port>`; switch to the LAN address. |
+| A phone "doesn't have" a new feature | OTA updates apply on the next app restart. Check which update the phone started on before debugging. |
+| Every OTA update rejected by installed apps | The runtime fingerprint changed (often from editing the root `.gitignore`). See `expo-phone-tablet` → `references/ota.md`. |
+| Apple TV remote stops working on a page | Something focusable (a map) took focus. Make it `.disabled(true)` and `.focusable(false)`. |
+| Apple TV screen saver still starts | `isIdleTimerDisabled` isn't enough; loop a tiny silent video (`appletv-app`). |
+| Camera shows a still, not video | The player isn't playing; check the NOT LIVE indicator and the relay (`cameras-protect`). |
+| Weather shows no temperature | The station's latest report can be empty; fill from its recent reports (`ha-backend` → `weather.md`). |
+| A reload made entities unavailable | Normal for a few seconds; check again before blaming the change. |
+
+## Updating the kit
+
+```text
+/plugin marketplace update home-assistant-apps-kit
+```
+
+Changes are listed in [`CHANGELOG.md`](CHANGELOG.md). Skills are versioned with the plugin
+(`.claude-plugin/plugin.json`).
 
 ## Contributing
 
-Read `docs/STYLE.md`. Run `scripts/install-hooks.sh` once: a pre-commit check blocks anything identifying or secret
-(IPs, tokens, emails, VINs, device ids, and the words in your own git-ignored `.scrub-denylist`).
+Read [`docs/STYLE.md`](docs/STYLE.md). Every rule needs its why; nothing identifying or secret goes in. Run
+`scripts/install-hooks.sh` once so the pre-commit scrub check runs, and put the words specific to your own house
+(names, places, device names) in `.scrub-denylist` — it's git-ignored, so the list itself never leaves your machine.
+
+## License and acknowledgments
+
+[MIT](LICENSE) — free to use and change, no warranty, no liability.
+
+Built on [Home Assistant](https://www.home-assistant.io), [ha-mcp](https://github.com/homeassistant-ai/ha-mcp),
+[Expo](https://expo.dev), [go2rtc](https://github.com/AlexxIT/go2rtc), and Claude Code.
