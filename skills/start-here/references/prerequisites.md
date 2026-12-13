@@ -33,6 +33,13 @@ in your name. Set these up before building a surface; Claude can walk you throug
 
 ## Expo (the phone and tablet app)
 
+- [ ] **The official Expo plugin for Claude Code**, installed next to this kit. Required for the phone and tablet
+      app: it carries Expo's own up-to-date skills (EAS Update, EAS Build and store submission, Expo Router,
+      development builds, native modules, SDK upgrades).
+      ```text
+      /plugin install expo@claude-plugins-official
+      ```
+      For one project only: `claude plugin install expo@claude-plugins-official --scope project`.
 - [ ] **Node.js** (current LTS) and the Expo CLI via `npx expo`.
 - [ ] An **Expo account** and **EAS** (`npx eas-cli@latest login`) for cloud builds and over-the-air updates. Free
       tier for small use.

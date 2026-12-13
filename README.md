@@ -198,8 +198,8 @@ Depending on what your house has (the inventory tells you):
 
 | Surface | You also need |
 |---|---|
-| iPhone app, watch, widgets | Apple Developer Program membership, Xcode, an Expo account (EAS Build / Update) |
-| Android phone or tablet | Android Studio (or EAS Build), a device with developer mode and wireless debugging |
+| iPhone app, watch, widgets | The official Expo plugin for Claude Code, Apple Developer Program membership, Xcode, an Expo account (EAS Build / Update) |
+| Android phone or tablet | The official Expo plugin for Claude Code, Android Studio (or EAS Build), a device with developer mode and wireless debugging |
 | Mac app | Xcode command-line tools; signing identity for a stable install |
 | Apple TV app | Xcode, xcodegen (`brew install xcodegen`), an Apple TV on the same network, Developer Program membership |
 | Cameras about 2 s behind | a go2rtc relay (add-on or container) |
@@ -225,6 +225,11 @@ Google TV / Android TV apps, and HomeKit as the data source.
    ```text
    /plugin marketplace add distinctperspective/neos-home-assistant-dashboard-kit
    /plugin install neos-home-assistant-dashboard
+   ```
+   For the phone, tablet, watch and widgets, also install Expo's official plugin. Expo is what the iPhone and
+   Android apps are written with, and its plugin gives Claude the current Expo and EAS skills this kit builds on:
+   ```text
+   /plugin install expo@claude-plugins-official
    ```
 3. **Connect Claude Code to Home Assistant with MCP.** Follow
    [`skills/start-here/references/mcp-setup.md`](skills/start-here/references/mcp-setup.md): install HA-MCP, make a

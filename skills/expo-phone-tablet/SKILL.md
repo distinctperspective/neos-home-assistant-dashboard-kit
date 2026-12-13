@@ -55,6 +55,19 @@ for packages, reloads and automation ids.
 
 ## Expo rules
 
+**Install the official Expo plugin first** (`/plugin install expo@claude-plugins-official`). The iPhone and Android
+apps here are written with Expo, and that plugin is Expo's own, kept current with each SDK. The two work together:
+
+| Question | Where the answer is |
+| --- | --- |
+| How does this Expo or EAS feature work today? (EAS Update, EAS Build and stores, Expo Router, dev clients, native modules, an SDK upgrade) | The Expo plugin's skills. Start with its `expo-overview`, which routes to the rest. |
+| How should a Home Assistant front end use it, and what went wrong when this one did? | This skill and its references. |
+
+When the two disagree about an Expo API or command, the Expo plugin and Expo's current docs win: they follow the
+SDK, and this kit records one project at one point in time. When the plugin isn't installed, say so and ask for it
+before writing Expo code. Why: Expo changes with every SDK, and code written from memory compiled but did the wrong
+thing more than once.
+
 Expo ships breaking changes every SDK. Don't trust remembered APIs.
 
 1. Read the `expo` major version in `package.json`, then read `https://docs.expo.dev/versions/v<major>.0.0/` for the

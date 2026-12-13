@@ -107,6 +107,10 @@ Ask which features they want. Before the first native app, walk them through `re
 person sets up their own Apple developer account, Android developer options, simulators and device pairing; Claude
 can guide but can't sign up for them.
 
+If they want the phone, tablet, watch or widgets, check the official Expo plugin is installed
+(`/plugin install expo@claude-plugins-official`) and ask for it if not: those apps are written with Expo, and its
+plugin holds the current Expo and EAS skills this kit relies on.
+
 Every visible thing is mocked up and approved before it is built, in Google Stitch or as a Claude Code artifact
 (`design-language` skill, `references/mockups-first.md`). Hold to that even when the person is in a hurry.
 

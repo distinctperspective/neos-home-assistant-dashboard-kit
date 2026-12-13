@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — 2026-12-13
+
+- The official Expo plugin for Claude Code (`expo@claude-plugins-official`) is now a stated requirement for the
+  phone, tablet, watch and widgets, with how it and this kit divide the work. Tested next to version 1.13.9.
+
 ## 0.8.3 — 2026-12-13
 
 - Fixed the `apple-swift-shared` skill's header, which didn't parse (its description ran over three lines), so the

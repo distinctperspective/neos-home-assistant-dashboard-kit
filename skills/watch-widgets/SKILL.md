@@ -24,6 +24,9 @@ src/ha/widgetBridge.ts  writes the login + a state snapshot into the app group, 
 Each target folder holds `expo-target.config.js`, `Info.plist` and its Swift. Never edit `ios/`; it is regenerated.
 Details and config files: `references/targets-and-builds.md`.
 
+> **Needs the official Expo plugin** (`/plugin install expo@claude-plugins-official`): these targets live inside the Expo
+> app (`expo-phone-tablet` skill, "Expo rules").
+
 > **Mockups first.** Before building or restyling any screen here, make a mockup in Google Stitch or as a Claude Code
 > artifact and get the owner's yes (`design-language` skill, `references/mockups-first.md`).
 
