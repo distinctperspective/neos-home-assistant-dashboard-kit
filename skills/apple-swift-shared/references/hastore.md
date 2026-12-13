@@ -115,6 +115,44 @@ view before `act` is called; the store never decides that.
 - `postState(id, state:attributes:)` (`POST /api/states/<id>`) when the device itself is the source of a fact
   (for example "this Mac is locked"). Log non-2xx; it fails silently otherwise.
 
+## Keeping data on screen
+
+- Keep the last good result of every fetch (forecast, history, calendar) in memory and never clear it on a failure.
+  Treat an empty but successful reply as a failure too: retry about every 6 s for a minute, then every 30 s, until
+  data arrives. Why: the Mac opened Weather during a short HA dropout, got an empty forecast, called that fine and
+  didn't ask again for 30 minutes, so the owner kept pressing refresh.
+- Draw each field on its own. Why: one missing temperature hid the condition text on the same line.
+- Cache each detail sheet's last history reply and draw it the moment the sheet opens, then swap in the fresh reply
+  quietly. No spinner for a refetch. Why: charts "took a long time" because every open refetched behind a spinner,
+  while HA answered the history call in 13 ms. The server-side half (HA keeping its last good value) is in the
+  `ha-backend` and `server-services` skills.
+
+## Reverse geocoding (place names)
+
+HA has no geocoder, so the apps name places that aren't zones (see the `tesla` skill, `references/trips-and-costs.md`).
+Apple's geocoder allows about one request a second:
+
+- Queue lookups and run them one at a time. Give each about 12 s, then cancel it and put it back in the queue.
+- Retry a refused lookup after a pause (longer after a network error) and give up after 3 tries.
+- Cache names on disk keyed by rounded coordinates.
+
+Why: firing one lookup per trip end at once left most names stuck on "…" for good, and one lookup that never answered
+blocked the whole queue. Some take up to 15 s.
+
+## Acting when the signed-in person leaves ("lock this Mac")
+
+Device-side actions that fire on departure need guards, or HA's own restarts trigger them:
+
+- Act only on a real `home` → `not_home` change of the signed-in person. Ignore `unavailable` and `unknown`, and a
+  launch while already away. Act once per departure.
+- Wait about 60 s, then check they're still away before acting. Why: every HA restart flips presence home → away →
+  home within half a second, and the Mac locked the owner's laptop on both restarts that day. With the wait, the log
+  read "back home within 60 s, not locking".
+- Publish the result to HA as a sensor (`postState`) so phones can show it. Allow a remote "lock" for admins only,
+  never a remote unlock.
+- Never call the real lock API to test it. Why: it would have locked the screen the owner was working on. Test the
+  decision with a logged dry run.
+
 ## Alert routing (`isForMe`)
 
 HA's push script fires a custom event alongside the phone push, with `to` = the push helpers it was sent to. The

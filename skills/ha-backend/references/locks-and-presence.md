@@ -38,6 +38,30 @@ What finally worked after an hour of Aqara app failures:
 - To get user slots at all, run a bridge that listens to the Matter server for the lock's events and posts them to
   a `local_only` webhook trigger (see `patterns.md`). A `USERS` map in the package turns slot numbers into people.
 
+**Adding lock users stalls the lock's events.** After `set_lock_user` / `set_lock_credential`, or reading all user
+slots, expect HA to hear nothing from the lock for about 5 minutes. Add everyone's codes in one sitting and confirm
+events flow again before relying on lock-triggered automations. A command that times out makes HA fall back to the
+last state, which can fire a false "locked/unlocked" alert. Why: after one test code, HA missed 8 lock operations
+for 5.5 minutes (auto-lock, hall lights and alerts all silent), then got them in one burst, plus one false "locked
+by hand" push.
+
+**Wake a sleepy Thread lock before an automatic unlock.** The moment the doorbell sees motion, send a harmless read
+that really reaches the lock (credential or PIN-slot status). Actions that "get lock info" may answer from HA's
+cache and wake nothing. Why: a face unlock waited 10 s in the Matter server before reaching the lock and the owner
+used the fingerprint instead; the same unlock awake took under 0.5 s.
+
+## Matter commissioning
+
+- **A new, out-of-box Matter device isn't on the network yet.** HA can't commission it from a code alone ("No
+  commissionable device was discovered") unless a phone with the HA companion app does the Bluetooth step. Add it in
+  the phone's Home app or the vendor app first, then open a pairing window and give HA the new code. For Wi-Fi
+  brands with a LAN API (Govee), the local integration may be simpler than Matter.
+- **Report each attempt within a minute** instead of waiting out silent 3-minute timeouts, and get a fresh code per
+  attempt: codes expire after about 10-15 minutes. Why: two codes expired during long silent waits.
+- If discovery fails, commission by the device's or hub's IP directly.
+- Wake a battery lock's keypad before generating the code. Why: the vendor app's "QR code failed to load" came
+  from a sleeping lock.
+
 ## Presence sensors (Aqara FP2, FP300, FP400)
 
 - **An FP2 stopped detecting people sitting still after a multi-day power outage**: couch zones showed a few
@@ -45,7 +69,16 @@ What finally worked after an hour of Aqara app failures:
   minute of someone turning them on. Turn the motion-lights switch off while a sensor is suspect, and give any
   lights-off automation a grace period after a light is turned on.
 - **FP300** (Zigbee2MQTT): in "both" detection mode it waits for its PIR, which reaches only about 6 ft. Set the
-  mode to `mmwave` (about 20 ft). PIR re-trigger interval 5 s.
+  mode to `mmwave` (about 20 ft). PIR re-trigger interval 5 s. If range is still short, turn off "AI adaptive
+  sensitivity" and check which side faces the room: the logo side is the back. Why: settings changes did nothing
+  while the sensor faced the wall, and moving it to the other end of the hall fixed what lowering it made worse.
+- **Measure range with a timed walk test**: someone calls out distances while you match them to state-change
+  timestamps. Never call it fixed from one "on" event, which may date from walking away. Z2M doesn't report target
+  distance, and spatial learning sends no "done" event, so allow about a minute with nobody in view (standing
+  behind the sensor is fine). Why: one "on" was wrongly declared a 20 ft detection.
+- **FP2 over HomeKit**: "Presence Sensor 1/2" lose their Aqara zone names, and one of them is whole-room presence.
+  If one zone covers the room, show it as one row. Why: a single-zone room showed unexplained "Zone 1 / Zone 2"
+  tiles.
 - **FP400 zones**: Zigbee2MQTT can't draw zones, so draw them in the Aqara app. Two routes into HA:
   - Thread mode (blue breathing LED; purple is Zigbee), add it in the Aqara app via Matter using Apple TVs or
     HomePods as Thread border routers, draw zones, then share a secondary Matter pairing code to HA. Each zone
@@ -78,8 +111,62 @@ When auto-unlock "didn't work", check the arrival point first: more than once th
 location never reaching HA (iOS held the app asleep), which is a phone-side fix (see `mobile-app.md`), not a reason
 to loosen the rule.
 
+**When an arrival automation needs several fresh signals** (phone position, car Bluetooth, a vehicle in the
+driveway), trigger it again when each one arrives, not only on the first. Size the freshness windows to the phone's
+measured send gaps near home (here 0.7 mi / 3 min and 10 min), and have the phone's sender include the car-Bluetooth
+state and record each failed send's error and network type. Why: the garage didn't open because sends failed for
+~3 min in a cell dead zone half a mile out, and the late Bluetooth report arrived 14 s after the last run with
+nothing to re-check.
+
+**"Make it faster": split the delay by timestamps first** (trigger → decision → command → device confirms) and name
+the slow leg. Why: face-to-unlock took about 8 s; 2.5 s was HA and the face service, 5 s was the lock vendor's
+cloud. Cloud face processing would have made it slower; only a local lock would help.
+
 ## Arrive/leave as its own fact
 
 Publish `sensor.home_changes` (trigger-based) with `people: {"person.x": {"at": ..., "home": true|false}}`, counting
 only real home ↔ not-home changes. Why: apps that used `person.last_changed` showed "left home" when someone left
 work, and a restart looked like everyone arriving.
+
+Arrival and departure **alerts** need more than that:
+
+- Never fire on a change from or to `unavailable` / `unknown`.
+- Fire only when the person held the previous state for about 10 minutes. Why: after a host reboot a person read
+  "away" for under a second and then "home"; a 5-minute `for:` on the new state didn't stop a false arrival alert.
+- With GPS presence, make "left home" immediate (the 10-minute "was home" rule stops restart flaps) and keep a short
+  dwell on arrivals. Why: a 5-minute leaving delay that existed only for Wi-Fi drops made every "left home" late.
+
+## What decides home/away
+
+- **A `person` lists only phone trackers.** HA counts the person home if any tracker says home. Why: a laptop and a
+  tablet left at home kept a person "home" for a whole trip.
+- **Use GPS zones, not the Wi-Fi network name or UniFi client trackers**, once phone GPS is available. Remove Wi-Fi
+  trackers from `person` entries, then disable them. Why: a travel router or VPN carrying the home SSID showed
+  family members home while they were out of state. Wi-Fi trackers also broke when a phone switched between its
+  random and real MAC, or a MAC passed to another family member's phone.
+- Re-adding the UniFi integration brings old client trackers back; see `network.md`.
+- **Renaming a person**: the first name is often a key (a push helper `input_text.push_<first>`, a calendar id,
+  template matching). Update those together, keep the `person.*` entity id, and change both the person's name and
+  the HA user's display name; they are separate, and the logbook shows the user's. Why: a misspelled name kept
+  appearing in alerts and the logbook after the first fix.
+
+## Zones
+
+- **Zones from YAML or core config can't be edited through the zone API.** A save can return success and change
+  nothing. Have the editor detect them and offer "move only" or "edit in config".
+- **If saving the home zone "reverts", look for a `zone.home` override in `configuration.yaml`** before debugging
+  the editor. Remove it (back up, config check, `homeassistant.reload_core_config`) so HA's storage owns the zone.
+  Why: an old YAML line forced a 210 m radius; every save from the tablet's editor snapped back, and arrivals used
+  210.
+- Editors that save or delete zones keep the previous object first (see "Apps that edit HA objects" in
+  `patterns.md`).
+
+## Trips from phone GPS
+
+- **Thresholds that matched real errands on the first run across four phones**: a stop is 5+ minutes within 150 m
+  of one spot; a trip is the movement between two stops, at least 0.3 mi; classify drive, walk or flight by speed.
+- Keep trips in HA's own file for 14 days (the recorder keeps about 10), and backfill once from what the recorder
+  still holds. Late points arrive as backlog events (see `mobile-app.md`).
+- **When merging non-home states into one away period, collect every zone seen**, not the first state. Request
+  history with attributes when stop coordinates matter; the minimal history query drops them. Why: the merge kept
+  "Away" from the drive out and lost the place visited.

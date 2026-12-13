@@ -76,4 +76,5 @@ stranger, "No clear face" should not be announced as a stranger.
 | Thresholds for matching | service | they belong to the model |
 | Alert rules, who gets told, unlock conditions | HA automations | the house's rules, editable without a rebuild |
 | Health thresholds and status text | HA script | the apps color by them |
-| Relay address and login for the apps | HA template sensor attributes | the apps read config from HA, not hard-coded |
+| Relay address for the apps | HA template sensor attributes | the apps read config from HA, not hard-coded |
+| Relay login for the apps | git-ignored app secrets file or a token-protected endpoint | attributes are readable by every HA user and stored by the recorder |

@@ -15,6 +15,9 @@ app Install button → slide-to-confirm → script.car_update_install (HA) → s
 - Row text: `2026.44.3.2 available · on 2026.44.1`, or `Updating to 2026.44.3.2 · 30%`. Short form under the car:
   `Update available` / `Updating 60%`.
 - Hide the Install button while `in_progress`; the row follows the entity from then on.
+- Leave `update.car_update` out of any household "check for updates now" action that refreshes HA, HACS, network gear
+  and servers. It updates when the car wakes. Why: refreshing it would wake the car and bill a Fleet API command each
+  time anyone pressed the button.
 
 ## Asking first
 

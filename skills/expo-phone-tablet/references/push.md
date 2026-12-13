@@ -22,6 +22,9 @@ const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
   and `unavailable`.
 - A new person needs their push helper (and their alert-groups helper, below) created in HA before the app can
   register. Show "Home Assistant is missing input_text.…" in Settings instead of failing silently.
+- A failed send is simply lost. Have the HA script retry a failed send once after about 30 s, and log Expo's per-token
+  tickets and receipts somewhere you can read. Why: alerts sent during an ISP outage vanished, and when nobody got
+  notifications HA showed 79 of 81 "sent" with no error and nothing said where they stopped.
 
 ## Credentials
 
@@ -50,6 +53,9 @@ Notifications.setNotificationHandler({
   `useLastNotificationResponse`, route, then clear it.
 - Custom sounds go in the expo-notifications plugin's `sounds` (native: new runtime). iPhones without the new build
   play the default sound.
+- A per-alert sound travels with the alert on every path the push script sends to (phone push and any desktop event),
+  and every front end bundles every named sound, with the regular one as the default. Why: a low-battery alert played
+  its own sound on phones but the regular ding on the desktop app, whose event carried no sound name.
 - Android channel sounds are fixed at creation; see `android.md`.
 
 ## Silent pushes (locate, watch, which phone shares)
@@ -77,6 +83,15 @@ HA decides recipients; the app never filters alerts.
 - Place alerts (arrived / left) never go to the person who moved. The event carries the mover's push helper and the
   automation removes it. Why: everyone got alerts about themselves, and this was flipped by mistake once; keep it.
 - A new alert automation must pass a group; a new person needs both helpers.
+
+## Testing an alert without alerting the family
+
+- Prove the message logic by evaluating the automation's template with a temporarily changed threshold against real
+  data, instead of letting it fire.
+- Send a real test push only to the owner's own push helper, or fire only the desktop event so no phone buzzes.
+- Never trigger a real detection, mode change or doorbell to see the UI; add a test hook.
+- Why: a real person detection or mode change sets off house automations and family-wide pushes. Running the template
+  with a raised threshold against the real forecast proved the message without sending anything.
 
 ## Person alerts with a face
 

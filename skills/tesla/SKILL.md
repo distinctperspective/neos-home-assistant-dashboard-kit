@@ -1,6 +1,6 @@
 ---
 name: tesla
-description: This skill should be used when showing or controlling a Tesla in a Home Assistant front end (phone, tablet, Mac, TV, widgets) through the Tesla Fleet or Teslemetry integration and a Tesla Wall Connector. It covers which entities to read, the HA template sensors for charging state, cable, "is the car home" and parked/driving, time to full, waking the car on a home charge, the trip log, installing a software update from an app, the car picture rule, the charge line and charge bar, and the sleeping car and Fleet API costs. Use it for requests like "add the car card", "the car says away but it's in the garage", "show kW while charging", "install the Tesla update from the app", "the car picture didn't switch" or "build a trip log".
+description: This skill should be used when showing or controlling a Tesla in a Home Assistant front end (phone, tablet, Mac, TV, widgets) through the Tesla Fleet or Teslemetry integration and a Tesla Wall Connector. It covers which entities to read, the HA template sensors for charging state, cable, "is the car home" and parked/driving, time to full, waking the car on a home charge or after a restart, charging alerts, opening the garage on arrival, the trip log, installing a software update from an app, the car picture rule, the charge line and charge bar, and the sleeping car and Fleet API costs. Use it for requests like "add the car card", "the car says away but it's in the garage", "show kW while charging", "install the Tesla update from the app", "the car picture didn't switch", "the car shows offline after a restart", "open the garage when I pull in" or "build a trip log".
 ---
 
 # Tesla in a Home Assistant front end
@@ -50,37 +50,50 @@ Entity ids below assume the car's device is named `car` (`sensor.car_battery_lev
    shorter timeout rolls back a change the car then makes anyway.
 8. When the tracker goes unavailable, retry every 2 minutes and reload the integration after 20. After an internet
    drop the integration didn't come back on its own.
+9. After an HA restart, wake the car once (about 3 minutes in) if its entities are still blank; never schedule
+   reloads. Every restart left the car "unknown" until it next woke, and the apps showed it "offline". Reloading while
+   it slept changed nothing and cost API calls; one wake fixed it.
 
 **Fleet API.**
 
-9. Scripts that call the Fleet API borrow HA's access token from `core.config_entries` and never refresh it. Tesla
+10. Scripts that call the Fleet API borrow HA's access token from `core.config_entries` and never refresh it. Tesla
    rotates refresh tokens, so a refresh from a script signs HA out of Tesla.
-10. Keep direct Fleet API calls rare: they are billed to the Tesla developer account. Supercharger history every 6
+11. Keep direct Fleet API calls rare: they are billed to the Tesla developer account. Supercharger history every 6
     hours is one or two requests a run, a few cents a month. Anything HA already records (trips, mileage) comes from
-    the recorder, not the API.
-11. Before signing a command, check that HA's key file exists. The library's `get_private_key` makes a new key when
+    the recorder, not the API. A household "check for updates now" button leaves the car out: refreshing its update
+    entity would wake it and bill a command every time anyone pressed the button.
+12. Before signing a command, check that HA's key file exists. The library's `get_private_key` makes a new key when
     the file is missing, and the car doesn't know that key.
 
 **Display.**
 
-12. The rear three-quarter picture with the cable shows only while the car is actually charging (cable in and state
+13. The rear three-quarter picture with the cable shows only while the car is actually charging (cable in and state
     `charging` or `starting`). Plugged in but done shows the side view. After a charge finished, the "plugged"
     picture stayed up and looked like it was still charging.
-13. Driving shows the front three-quarter view, from `sensor.car_parked` = `driving`.
-14. A per-device press-and-hold picks Auto, Side, Driving or Plugged, stored on the device (SecureStore /
+14. Driving shows the front three-quarter view, from `sensor.car_parked` = `driving`.
+15. A per-device press-and-hold picks Auto, Side, Driving or Plugged, stored on the device (SecureStore /
     UserDefaults). It's a way of showing the car, not a fact about it, so it is the one rule that lives in the app.
-15. Same picture rule in every app (phone `carView`, Mac/TV `image(cable:parked:charging:)`). Change one, change all
+16. Same picture rule in every app (phone `carView`, Mac/TV `image(cable:parked:charging:)`). Change one, change all
     and say so in a comment pointing to the others: the TV once showed the driving shot every time.
-16. Charge bar: red at 20% or less, yellow up to 50%, green above, and always green while charging, with a white beam
+17. Charge bar: red at 20% or less, yellow up to 50%, green above, and always green while charging, with a white beam
     sweeping across the fill every 1.6 s. Keep the thresholds in one shared function: the phone's bar still had
     red/green only after the TV got the yellow band.
-17. While charging show `11.5 kW · 48 A` on the percent line; while plugged in show `12.3 kWh` added on the status
+18. While charging show `11.5 kW · 48 A` on the percent line; while plugged in show `12.3 kWh` added on the status
     line. Don't add a row for either: the tablet and TV cards have fixed heights, and the ask was explicitly "try not
     to add another row".
-18. Percentages are whole numbers rounded up (`Math.ceil`). Decimals were asked to go more than once.
-19. Every car control asks first (slide-to-confirm), shows its new state at once, and rolls back if the car says
+19. Percentages are whole numbers rounded up (`Math.ceil`). Decimals were asked to go more than once.
+20. Every car control asks first (slide-to-confirm), shows its new state at once, and rolls back if the car says
     no. The car is out of sight from the app, so a stray tap on unlock or the frunk is a real-world mistake, and
     waiting 45 s for a sleeping car with no feedback reads as broken.
+
+**Alerts and arrival.**
+
+21. Charging alerts fire once per charge. Guard "N minutes left" with "already sent since this charge began", not
+    with the estimate's value, and delay "charging started" by about a minute. "10 minutes left" fired twice in one
+    charge when the estimate passed zero before the car's next refresh and jumped back.
+22. Open the garage on arrival from the phone's fresh fix, car Bluetooth and the driveway camera, never by waiting for
+    HA to mark the driver home or for the car's cloud location. The phone went quiet for 4 minutes switching to home
+    Wi-Fi and the door stayed shut; the full condition list is in `references/ha-package.md`.
 
 ## Workflow
 
@@ -93,7 +106,9 @@ Entity ids below assume the car's device is named `car` (`sensor.car_battery_lev
 4. **Point the apps at the derived entities.** One constants object per app (`TESLA` in TS, `HA.Tesla` in Swift)
    holding ids and picture paths. Comment each derived id with the package file it comes from.
 5. **Pictures.** Put three transparent PNGs with the ground shadow baked in into `/config/www/` and serve them as
-   `/local/car-side.png?v=1` etc. Bump `?v=` when a file is replaced: apps cache by URL and kept the old car.
+   `/local/car-side.png?v=1` etc. Bump `?v=` when a file is replaced: apps cache by URL and kept the old car. Crop
+   every state version to the same canvas, and re-measure every screen's label anchors when an image changes
+   (`references/app-display.md`).
 6. **Check it live.** Plug in, watch `sensor.car_charge_state` flip to `charging` within seconds (Wall Connector),
    the picture switch to rear three-quarter, and the beam start. Unplug, check it goes back to the side view.
 7. **Update button.** `shell_command.car_update` with `action: check` first; it prints the library version, whether

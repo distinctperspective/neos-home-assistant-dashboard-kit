@@ -32,8 +32,11 @@ empty.
 - Every clear check blends 20% of the new frame into the empty picture, so sun and shade moving through the day
   don't look like new things.
 - **Never blend while a package is confirmed.** A pink mailer the detector scored 0 sat on the mat all evening; each
-  "clear" check blended it into the empty picture until it was invisible.
-- `POST /packages/empty` retakes the picture outright. HA calls it 30 s after the package pill is cleared.
+  "clear" check blended it into the empty picture until it was invisible. Learn only from a clear check with no
+  package confirmed.
+- `POST /packages/empty` retakes the picture outright. HA calls it only after a **person** clears the pill, and only
+  once the porch has been empty for about 15 s. Never when the pill clears on its own. Why: an auto-clear after a
+  wrong reading re-saved the reference with the mailer in it, and later checks were blind to it.
 
 ### 3. Vision model confirms
 
@@ -50,8 +53,8 @@ Comparison-only hits cried wolf at dusk (porch light on the downspout). So a clo
   from Python (curl's worked); a new key returned 403 on about 1 call in 4 at random, so retry 403 too; the free tier
   allowed Flash 20 requests a day, so fall back to Lite over quota.
 - Remember a "yes" with the boxes it was about. Later checks that nominate the same boxes reuse it instead of asking
-  again. A confirmed package stands until the model, asked to look at the empty-looking floor, says it's gone; one
-  missed reading can't clear it.
+  again. A confirmed package stands until the model, asked to look at the empty-looking floor, says it's gone; local
+  misses never clear it. Why: one local-model miss two checks in a row auto-cleared a confirmed package.
 - A "no" retakes the empty picture only after 3 in a row about the same spot. One wrong "no" on a bag at the edge of
   the area would otherwise fold the package into the empty picture, and no check would nominate it again.
 
@@ -70,7 +73,24 @@ with nothing nominated) only when HA asks (`look=1`).
   package pill turns on only within 30 minutes of a visit.
 - When the pill is cleared while the model still sees a package (someone dismissed it with the box still there), the
   service ignores sweep "yes" answers for 12 hours. Nominations from the detector still count.
+- After a person clears the pill, ignore any "present" result for about 3 minutes, including one from a check that
+  was already running. Why: a check in flight re-flagged it one second after it was cleared, and the speakers
+  announced again.
+- On a lock or unlock, check one minute after the unlock and again right after the relock. Why: that's when a resident
+  takes the package in; a pickup went unnoticed until the next 5-minute poll.
 - HA doesn't trust a "no" taken while a person stands on the porch: they can hide the box.
+
+### Before going live: score real recordings
+
+Don't tune on staged photos. Pull frames from the NVR around known deliveries and known false alerts (Protect's
+export or the `/api/unifiprotect/video/…` path; see the `cameras-protect` skill) and score them all through the same
+crop, mask and prompt.
+
+- Space the calls out to stay under free-tier rate limits. Why: testing too fast used up a 20-a-day free quota.
+- Run borderline frames several times. Why: a bag at the edge of the mask flipped between yes and no on repeat runs.
+- Test each candidate model on the same set. Why: the recordings showed the cheaper model missing a white bag.
+- Test with the box where couriers actually leave it. A doorbell without a downward package camera can't see a box
+  against the wall under it.
 
 ### Debugging a false or missed package
 

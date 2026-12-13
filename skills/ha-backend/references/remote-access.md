@@ -40,7 +40,11 @@ Remove add-ons nothing uses, with the owner's OK, one decision per add-on:
 at `https://<domain>/.well-known/appspecific/com.tesla.3p.public-key.pem`; re-pairing the car or a virtual key
 needs it hosted again. Keep the `.pem` file.
 
-Leave a stopped copy of an add-on you replaced with a fork (boot manual) as the rollback, and never run both.
+**Replacing a broken add-on with a community fork**: first confirm the fork keeps the same entity ids and fixes
+the exact failure (find the fix and its test). Copy the old add-on's settings without printing them. Stop the old
+one, turn off its start on boot, and keep it as the rollback; never run both. Count entities before and after so
+you know nothing was duplicated. Why: a vendor server change crashed a lights bridge on every start, taking 95
+entities offline; the fork came back with the same ids.
 
 ## Closing port forwards
 

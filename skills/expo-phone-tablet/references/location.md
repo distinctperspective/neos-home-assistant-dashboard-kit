@@ -10,6 +10,12 @@ Permission: the sharing phone needs **Always + Precise**. Block the app with a "
 it, and re-run the sharing setup when permission changes so nobody has to restart. Why: half-granted phones looked
 like they were sharing and sent nothing in the background.
 
+Report the permission to HA (Always or While Using, Precise on or off) whenever the app wakes or sends a location, so a
+downgrade can be dated. iOS periodically asks whether to keep allowing background location, with a "Change to Only
+While Using" button; one tap quietly stops background tracking until someone opens the app. Why: a phone stopped
+reporting twice in 18 hours and was found on the "set location to Always" screen, and with no permission history the
+cause could only be guessed.
+
 ## Paces
 
 Pick location options from: motion (still / walking / driving), battery (low = under 20% and not charging), watched
@@ -44,6 +50,10 @@ Why sends are throttled even when fixes aren't: one iPhone sent 1,561 points in 
 - After a long gap, reset the motion model before stepping it with the new fix.
 - While still, snap a coarse check-in that fits inside the last good spot to that spot. Why: the pin wandered ~100 m
   around the house on Wi-Fi fixes.
+- While still, treat any new fix within about 40 m of the held spot as drift, even one claiming 5 m accuracy. Replace
+  the spot only when the new fix is at least twice as accurate or clearly elsewhere. Why: an on-demand fix taken
+  indoors put one person 26 m from the rest of the family at the same house while claiming 5 m, and because they
+  weren't moving the bad spot stayed on the map all evening.
 
 ## Geofences
 
@@ -92,6 +102,8 @@ Why sends are throttled even when fixes aren't: one iPhone sent 1,561 points in 
 
 - Opening the Family map: HA sends every phone a silent "locate" push; each answers with one fresh fix. Again every
   3 minutes while the map is open, max once a minute per phone.
+- "Open" means visible. A map screen kept mounted off screen (so it slides in ready) gates its locate requests on
+  actually being shown. Why: left ungated, it would keep asking every family phone for fixes and drain their batteries.
 - Opening one person's card: a silent "watch" push; that phone tracks precisely for 3 minutes, renewed every 60 s
   while the card is open. On the map, also watch everyone currently moving.
 - Silent pushes are best-effort. iOS may hold them back (app swiped away, Low Power Mode, push budget). Unwatched
@@ -119,6 +131,13 @@ running.
 - Check the gap between a stop's `quiet` event and the actual stop. Late `quiet` events while driving mean iOS
   suspended the app (see the Apple rule in `ios.md`).
 - Compare Settings > Battery on a driving day after any pacing change; don't claim savings unmeasured.
+- If a commercial locator reports reliably on the same phone, the bug is ours. Stop blaming the phone's settings, the
+  signal or the user, and compare which OS mechanisms that app relies on with the ones ours uses. Why: weak signal,
+  permissions and swiped-away apps were blamed several times; the real causes were JS-only wake-ups, a dropped
+  geofence exit and the feed turned off while parked.
+- The iOS app switcher doesn't prove an app is running; it keeps snapshots of killed and suspended apps. Use the app's
+  own start-up events in HA and what it remembered across the gap. Why: a tracking gap was explained one way after
+  "the app was running, I checked", then the explanation flipped twice once the log was read.
 
 ## Reference numbers from open-source trackers
 
@@ -135,3 +154,11 @@ a trip is ≥0.3 mi of path and ≥250 m start to end; walk/drive/fly from speed
 trips after late points. Routes on demand only (HA attribute size limit is 16 KB). Travel badges in the apps: under
 1 m/s or a fix older than 3 min = none, under 3 m/s walking, ≥70 m/s (or altitude >3,000 m and ≥40 m/s) flying, else
 driving.
+
+Naming trip ends that aren't saved places:
+
+- Show the street address ("Near Main St"), not a guessed business. Show a business only from a reliable lookup, and
+  offer to save the spot as a place to get a real name. Why: a nearest-business lookup named a fast-food stop after an
+  unrelated shop, and the feature was pulled rather than show wrong names.
+- Use one permission-free lookup on every platform. Android's built-in Geocoder needs location permission. Why: every
+  trip name failed on the wall tablet, which has no location permission.

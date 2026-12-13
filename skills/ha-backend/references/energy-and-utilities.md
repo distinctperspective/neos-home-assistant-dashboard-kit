@@ -13,7 +13,20 @@ meter's readings begin. Why: week starts, billing cycles and time zones are fact
 about the house; computed in each app they drift. Changing a `shell_command` needs a restart.
 
 **Never add a sub-meter to the bill it's already in.** EV charging is part of the electric bill: total = power +
-water, with the car shown as part of power. Why: the car's charging is already inside the electric bill, as the owner pointed out.
+water, with the car shown as part of power (take it out of the house's kWh, never add it on top). Why: the car's
+charging is already inside the electric bill, as the owner pointed out.
+
+**One unit per utility, dollars underneath.** Show kWh, gallons (or kgal) each in its own unit with its cost below,
+and give electric and water their own screens under one Energy screen with a shared period picker. Why: money on
+one side and kWh on the other, with power mixed with water, "made no sense" to the owner.
+
+## History from before the integration
+
+Most utility integrations collect only from their setup date. Ask the owner for the utility's **Green Button
+export** (15-minute XML), sum it per hour, and import it, letting live readings win wherever both cover an hour.
+Bill totals spread over their days are only a fallback, and the app labels those days as estimates. Why: the usage
+API ignored its start date and bills gave flat days; the Green Button file matched the utility's monthly numbers to
+the kWh and went back two years.
 
 ## Entergy (electric), HACS `ha-entergy` (domain `entergy_mobile`)
 
@@ -59,6 +72,8 @@ water, with the car shown as part of power. Why: the car's charging is already i
   decodes it; filter to that module's ERT id (keep the id in `config.yaml`, not in the repo).
 - An RTL2832U + R820T2 dongle with a TCXO (such as a Nooelec NESDR Smart v5) works. Plug it into a small always-on
   box near the meter, or pass USB through to the HA VM (that needs the owner's OK).
+- Bought without an antenna, it takes an **SMA male** 915 MHz antenna (RP-SMA won't connect properly). Or test first
+  with a stiff wire about 8 cm long (a quarter wavelength) in the socket, on the meter's side of the house.
 - **Caveat**: some modules only answer a reader's wake-up signal and never broadcast on their own. Listen for a
   day before building anything on it.
 - Utility portals often give monthly usage only; don't plan daily charts on a portal until you've seen daily data
@@ -70,6 +85,10 @@ water, with the car shown as part of power. Why: the car's charging is already i
   trigger-based `sensor.generator_log` keeps the last 60 status changes and 30 messages (`[{s, lc}]`), skipping
   `unavailable`/`unknown` blips and repeats, and survives restarts. A seed event replaces it from what the recorder
   still has.
+- **Generac Guardian units don't report load.** The integration gives status, run hours, battery voltage and
+  alerts only (all 27 entities checked). Live kW needs CT clamps on the generator feed reporting to HA; don't
+  promise a load card without them.
+- Status alerts: alert on anything outside the known-good statuses (see `alerts-and-timeline.md`).
 - While the generator runs, an automation can cut the EV charge current through the car's cloud API. Internet
   stays up in an outage only if the network gear is on battery; check that before relying on cloud actions then.
 

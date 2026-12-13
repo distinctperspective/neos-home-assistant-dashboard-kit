@@ -50,8 +50,28 @@ Why 3 hours: older than that, a stale temperature is worse than an honest blank.
 
 ## Forecast details
 
-- Daily items: pair each daytime period of the twice-daily forecast with the following night's low (`templow`). A
-  forecast fetched at night starts with a night period; turn it into a day with only `templow`.
+- **Daily high and low cover midnight to midnight**: the warmest and coldest hourly values for each day the hourly
+  forecast covers fully. Fall back to the forecaster's day/night pair only for the last partial day. Use the
+  overnight hours (6 PM-6 AM) only for wording like "low tonight". Why: NWS pairs each day with the night after
+  it, so the header's low came from early next morning and never appeared on that day's hourly chart.
+- **Skip the post-midnight "Overnight" period** when building day rows if today's daytime period comes right after
+  it. An evening "Tonight" still counts as today. Why: between midnight and 6 AM the week list showed two "Today"
+  rows; daytime testing never caught it.
+- **Key each cold night by its exact start time, not its date.** A period that starts between midnight and 9 AM
+  ends at 9 AM that morning. Why: ending an "Overnight" period at 9 AM the next day kept last night listed as
+  "Tonight" with tonight's low, and the owner saw a false freeze warning three times.
+- **Every warning, pill and list reads the same lows**: the hourly series, plus the forecaster's overnight lows only
+  past its end. Name a cold night by the morning it bottoms out, everywhere. Why: the freeze pill used a different
+  source and named nights by the evening, so one night read "Tomorrow 38°" in one place and "Fri 39°" in another.
 - Today's high when NWS has already dropped it: the warmest of the remaining hourly temperatures and the current
   reading.
 - A freeze warning (or any other "what's coming" alert) reads `weather.home`, never a station-named entity.
+- Freeze countdown pushes and quiet hours: see `alerts-and-timeline.md`.
+
+## Rain maps (as of 2026)
+
+Use ground radar. Either draw the Iowa Environmental Mesonet radar tiles over the app's map (public domain, a new
+frame every 5 minutes), or add NWS's radar loop image for the local radar site as an HA Generic Camera any front
+end can show. GOES satellite shows clouds, not rain, and satellite rainfall estimates arrive 4+ hours late. Avoid
+RainViewer for new work: since early 2026 it is limited to low zoom, dropped its satellite layer, and is for
+personal or educational use only. HA has no maintained US radar integration.

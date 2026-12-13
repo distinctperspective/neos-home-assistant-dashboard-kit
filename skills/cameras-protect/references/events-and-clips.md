@@ -105,9 +105,13 @@ Reset `currentTime` and `clipLength` when a new clip starts, so one clip's lengt
 
 ## 9. Useful rules on top
 
-- **The delivery behind a package alert:** the newest detection that started in the 20 minutes before the alert, or up
-  to 30 s after. Why: the package check runs every few minutes and after the visitor leaves, so the alert lands after
-  the visit; the alert's own time shows the package already there, not who brought it.
+- **An alert opens the visit behind it, not live.** Tapping a package (or other alert) entry in a timeline opens the
+  camera seeked to the newest person, package or vehicle event that started in the 20 minutes before the alert (or
+  up to 30 s after); with none, 2 minutes before the alert. Why: the package check runs every few minutes and after
+  the visitor leaves, so the alert lands after the visit; it opened live video of an empty porch, and the alert's own
+  time shows the package already there, not who brought it.
+- **Clips never end on black.** Loop the clip or hold its last frame. Why: clip views ended on a black frame, and the
+  owner asked for it gone.
 - **Names on events:** if a face service posts "<name> is at the front door" to an HA timeline sensor with a link to
   the camera, match it to a person/ring event when the alert falls between 30 s before the event's start and 3 min
   after its end. Keep that matching in one place per app, reading the HA sensor; don't store names in the app.
@@ -117,3 +121,17 @@ Reset `currentTime` and `clipLength` when a new clip starts, so one clip's lengt
   at the top, "drag down to look back" did nothing.
 - **Apple TV:** one row of detections (no motion-only events, they bury the rest), newest first; Select plays full
   screen; Back always returns to live.
+
+## 10. Camera alerts (HA automations)
+
+The alert rules live in HA; the apps only show them and open the visit (section 9).
+
+- **Trigger on Protect's smart detections** (person, vehicle, animal), not plain camera motion or a PIR, and say what
+  was seen: "Car in the driveway", not "Movement". Why: plain-motion triggers fired about 340 times a week, every one
+  reading "Movement".
+- **One automation per camera, or a cooldown per camera.** Why: one shared 3-minute cooldown let a driveway alert
+  swallow the "named person at the front door" alert that came seconds after it.
+- **Skip alerts for a few minutes after the door lock was used or a household member arrived.** Why: those detections
+  are the household itself.
+- Prove a detection type fires on that camera before alerting on it (`setup-and-health.md`).
+- Face names on door alerts come from a face service; its triggers and timing are in the `server-services` skill.

@@ -37,7 +37,8 @@ the short version:
 - The URL is a password. Never print it, paste it into chat, or commit it.
 
 Verify before going on: call `ha_get_overview` with `fields=["system_info"]`. If calls time out, check the address
-the client uses before blaming the server (`nc -z <host> <port>` from the same machine).
+the client uses before blaming the server (`nc -z <host> <port>` from the same machine), and check HA's REST API
+before calling HA down. A restart of HA drops the MCP session; reconnect with `/mcp` (`references/mcp-setup.md`).
 
 No MCP possible (Container/Core installs without the integration, or the person declines)? Use the fallback in
 step 2.

@@ -11,6 +11,31 @@
 
 The Apple TV can't use the Mac's WebRTC page: tvOS has no web view. That is why it needs the relay.
 
+## Slow start-up: measure first
+
+Most "the camera is slow" reports were one step on one surface, not the network.
+
+1. Time a cold camera (nobody watching it) and a warm one, to the first segment or the first frame.
+2. On each surface log three moments: connection done (ICE connected / item `readyToPlay`), the first decoded frame,
+   and frames per second for the first 12 s. Web views: `requestVideoFrameCallback` gives real decoded frames.
+3. Fix only the step and the surface that are slow. Why: "one frame a second on all surfaces" turned out healthy on
+   the phone and tablet (first frame in 0.4-3.4 s); only one surface was slow, and only after the screen woke.
+
+What the numbers meant:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Only a cold camera is slow (~11 s on Wi-Fi) | HA waits for a full Protect segment (~10 s) before the first HLS piece | Turn on **Preload stream** for that camera in HA (entity settings). Cold open went to 0.02 s. |
+| Slow again at random times with preload on | Repeated RTSPS `i/o timeout` reconnects in the HA log drop the warm stream | Fix the camera's link (`setup-and-health.md`); re-time after any Protect integration reload, which drops every warm stream |
+| WebRTC never offered, HLS only | go2rtc didn't attach because Protect loaded first; check each camera's `frontend_stream_type` | Ask, then reload the UniFi Protect integration (10-20 s offline); check again after every HA restart |
+| First frame waits up to several seconds on WebRTC | The player must wait for a keyframe | The camera's keyframe interval sets the worst case (5 s by default; 2 s helps). It is a camera setting: ask first |
+| One frame a second just after wake | Backlog drawn after the display slept | Reconnect on wake (Mac section below) |
+
+Preload is a per-entity option: it doesn't carry over when the entity is renamed (`setup-and-health.md`).
+
+Pause the small live previews while a full-screen view of the same camera is open, on every surface. Why: the
+full-screen player ran on top of still-playing previews and the owner saw stutter and slow loading.
+
 ## go2rtc relay
 
 Run go2rtc (1.9.x worked) as a container on a home server. Give it one stream per camera channel, named after the HA
@@ -41,8 +66,9 @@ streams:
   file. Why: they carry a per-camera secret; anyone with one can watch the camera.
 - Keep a list of cameras the relay carries; anything else falls back to HA's `camera/stream`. Why: a new camera
   added in Protect shouldn't show a blank tile until the relay is updated.
-- The relay password reaches the apps from a git-ignored secrets file (or an HA sensor attribute on the home
-  network). Never in the repo.
+- The relay password reaches the apps from a git-ignored secrets file or a token-protected endpoint. Never in the
+  repo, and never in an HA entity attribute: every HA user can read attributes and the recorder stores them. A review
+  found a relay sensor carrying the username and password; HA may publish the relay's URL, not its login.
 
 ## AVPlayer (tvOS and macOS)
 
@@ -57,7 +83,7 @@ item.preferredForwardBufferDuration = 1
 item.automaticallyPreservesTimeOffsetFromLive = true
 item.configuredTimeOffsetFromLive = CMTime(seconds: 1.5, preferredTimescale: 600)
 // Do NOT set player.automaticallyWaitsToMinimizeStalling = false: it jumped to the live edge, ran dry, froze on one frame.
-player.isMuted = true
+player.volume = 0   // NOT isMuted = true: a muted start skipped audio setup, and sound came ~10 s after unmute
 
 watches = [
   item.observe(\.status) { it, _ in if it.status == .failed { DispatchQueue.main.async { retry() } } },
@@ -88,10 +114,27 @@ func retry() {
 Bottom to top:
 
 1. Player layer, always fully shown (tvOS won't play a hidden one; on the Mac an invisible web view throttles).
-2. The camera's still (`/api/camera_proxy/<entity>`), opacity 1 until `playing`, then fade out over ~0.4 s.
-3. Indicator: red LIVE (with a breathing dot) when `playing`; otherwise a grey NOT LIVE · LOADING chip with a spinner.
-   Show it when `playing || !gaveUp`. Why: a slow camera played after 30 s and the badge stayed hidden.
+2. The camera's still (`/api/camera_proxy/<entity>`), opacity 1 until the first decoded frame, then fade out over
+   ~0.4 s. Not on the `playing` event alone: it fired before any frame existed. Web view: the first
+   `requestVideoFrameCallback`; AVPlayer: `.playing` and the layer's `isReadyForDisplay`.
+3. Indicator: red LIVE (with a breathing dot) once a frame is shown; otherwise a grey NOT LIVE · LOADING chip with a
+   spinner. Show it when `playing || !gaveUp`. Why: a slow camera played after 30 s and the badge stayed hidden.
 4. "Can't play this camera" only when `gaveUp && !playing`.
+
+## Sound
+
+- Start the player with its audio track live and the volume at 0; the speaker button changes only the volume. Why: a
+  player started muted skipped setting up audio, so sound began at the next 10 s HLS segment, ~10 s after the tap.
+- iOS ignores `HTMLMediaElement.volume`. A volume slider in a web view needs a WebAudio gain node. Why: the slider on
+  the live view did nothing on iPhone.
+- Talk-back changes the audio session; see `talkback-and-packages.md` for resuming playback after the mic.
+
+## Refreshing stills
+
+Load each new snapshot out of sight and swap it in only once it has fully loaded. Keep the last good frame on screen,
+including when a load fails. Why: Android's Image clears the old picture while the new URL loads; a doorbell takes
+0.4-2.5 s to return a ~300 KB full-size still even for a thumbnail, so its tile flashed black every refresh. The faster
+cameras hid the problem.
 
 On small grid tiles use a small version of the same indicator (a dot / spinner). Why: without it, viewers couldn't tell
 a loading tile's still from live video.

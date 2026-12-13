@@ -29,9 +29,22 @@ export async function pickUrl(saved: string): Promise<string> {
   sent every camera clip through the relay (minutes instead of about a second).
 - Two probes, not one. Why: one slow answer at start-up sent the docked tablet to Nabu Casa while it sat on the home
   Wi-Fi.
+- Every sign-in method (HA's login page and a long-lived token) goes through this one function. Test each on cellular.
+  Why: the token path had the fallback, the login-page path tried only home, and away from home the app just spun.
 - Show the connection in Settings ("Home network" or "Nabu Casa, tap to try home"). When video is slow, check that line
   before blaming HA or the cameras.
 - Re-check when the app returns to the front and switch if the other address is now right.
+- Until the first states load, show the current step ("Finding Home Assistant", "Connecting at home / remotely",
+  "Loading the house"), a seconds counter after 3 s, and Retry after 10 s on one step. On Retry, close any older attempt
+  that finishes late instead of letting it take over. Why: the app opened to a blank screen with no crash log, HA saw
+  the client silent for 27 s, and nothing said which step was stuck.
+
+## Always-open panels need a heartbeat
+
+A docked tablet never leaves the front, so "re-check on return to the front" never runs. Ping HA about once a minute;
+with no answer within ~10 s, drop the socket and reconnect. While on the remote address, re-probe home every minute and
+move back when it answers. Why: the tablet's websocket died at 3 AM with no close event, and its timeline, mode and
+camera stills (signed URLs that expire) froze on the last good frame while its clock kept running.
 - iOS needs `NSAllowsLocalNetworking` and `NSLocalNetworkUsageDescription` for a plain-http home address; Android
   needs `usesCleartextTraffic` through `expo-build-properties`.
 
@@ -45,7 +58,9 @@ One `createConnection` + `subscribeEntities` feeding a zustand store (`status`, 
   over an array of *new* objects still hit "Maximum update depth".
 - Wait for HA's states before acting on them (a `loaded` flag). Why: starting background tracking before knowing
   which of a person's two phones should share made the wrong phone start.
-- Do locks and covers optimistically with a timeout and a toast ("Garage 2 didn't respond").
+- Do locks and covers optimistically: show progress until HA reports the target state, and fail only after a
+  per-device timeout (lock 20 s, garage 40 s, car 45 s). The confirmation card and why those numbers are in
+  `ui-behavior.md`.
 
 ## mobile_app registration
 

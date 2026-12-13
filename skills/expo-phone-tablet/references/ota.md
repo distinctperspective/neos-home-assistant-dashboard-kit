@@ -101,8 +101,35 @@ Why step 2 and 4: restoring the wrong revision of a native file once produced th
   next cold start.
 - The wall tablet never cold-starts. Restart it into a waiting update only when it goes idle, and remember the update
   id you restarted into so a failed update can't loop.
-- Settings should show the running update ("Update Dec 3, 11:09 PM (1a2b3c4d)" or "Built-in version") and offer
-  "Check for update".
+- Let the person drive it: "Update available → Download (with progress) → Restart", plus "Check for update" and the
+  running update in Settings ("Update Dec 3, 11:09 PM (1a2b3c4d)" or "Built-in version"). Why: iPhones resumed the app
+  from the background for many hours, checked only on a cold start, and screenshots of "it's not fixed" came from
+  outdated code.
+- Changing the launch-time automatic download (`checkAutomatically`) is native config: it waits for the next rebuild.
+- Before telling anyone how to get an update, check how *this* app applies one (silent at next cold start, or the
+  Download/Restart prompt) and give exactly those steps. Why: for days people were told to "close and reopen twice"
+  while the app only applied updates after the prompt's Restart, and fixes sat unapplied while new bugs were chased.
+- Bump the iOS build number and Android `versionCode` on every native build and show it next to the update id in
+  Settings. Why: every build said 1.0.0, so whether a family phone had the new build could only be guessed from a
+  burst of start-up events in HA.
+
+## A broken update
+
+A JS update that crashes at launch takes two launches to recover: the phone starts the cached broken update again
+before it fetches the fix. Publish the fix, then tell people the app may close once more before it runs. Why: a
+combined pill crashed every phone at launch once its empty case was hit (the test that would have caught it is in
+`dev-loop.md`).
+
+JS can reach a binary that lacks a native module (an optional module left out of the fingerprint, an older dev
+client). Load a newly added native module with a `require` at the moment it's used, inside try/catch, and show "Needs the newest
+app" when it's missing. Never import it at the top of a screen that loads at start-up. Why: a clip screen imported the
+photo-library module at load, and a binary built before that module existed crashed on launch.
+
+## Trying a branch on one phone
+
+Don't publish unfinished work to production to let the owner try it: the update reaches every phone on that runtime.
+Build the branch and install it on their device only (see `ios.md` / `android.md`); on the same runtime they stay
+signed in. Why: there was no way to confirm the owner's phone was the only one on that runtime.
 
 ## Diagnosing "it didn't work"
 

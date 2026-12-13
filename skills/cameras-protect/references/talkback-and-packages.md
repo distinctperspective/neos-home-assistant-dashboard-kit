@@ -44,8 +44,10 @@ Gotchas:
   source for the stream and the backchannel never starts.
 - **Use the Protect API key HA's integration already uses.** Why: no second credential to create or rotate.
 - **Redeploy the container after changing its env file.** Why: a plain restart kept the old environment.
-- **HA can publish the relay's URL and user to the apps** as a sensor's attributes, with the password from
-  `secrets.yaml`. Why: the apps get it from HA, not from a constant compiled into each one.
+- **HA can publish the relay's URL to the apps; the login comes from a git-ignored secrets file or a
+  token-protected endpoint.** Why: the apps get the address from HA, not a constant compiled into each one, but every
+  HA user and the recorder can read attributes, and a review found the relay sensor carrying its username and
+  password.
 - **Mic permission changes the native build.** On Expo, adding the microphone permission produced a new runtime, so
   every installed app needed a new build before it could take OTA updates again. Plan the rollout.
 - **Keep the relay on the home network.** Why: it is guarded only by Basic auth and can open the doorbell's speaker;
@@ -54,10 +56,32 @@ Gotchas:
   the offer, while recording the doorbell's RTSP audio; the doorbell's mic level rose from about -64 dB to -30 dB while
   "talking". Echo (phone speaker back into the mic) on a real call is still unverified.
 
+## Talk in the app
+
+- **Hold to talk, keep the session.** The first press opens the WebRTC talk session; holding unmutes the mic,
+  releasing mutes it, leaving the screen closes the session. Why: connecting takes about a second, and connecting on
+  every press clipped the start of each sentence. Give the button a fixed minimum width so "Connecting… keep holding"
+  doesn't shift the layout.
+- **iOS pauses the live video when the mic opens.** On release, stop the mic fully, then `play()` the live player at
+  once and again ~1.5 s later, and have the player restart itself whenever it is paused while sound is on. Why: the
+  doorbell's audio never came back after talking; the log showed iOS pausing the video at each mic open.
+- **On iOS, play the doorbell's audio through the same connection that sends the voice.** A WKWebView that holds the
+  mic changes the audio session and can silence playback in another web view. Why: live sound seemed to work only
+  while talk was held.
+- Volume sliders in a web view need a WebAudio gain node on iOS (`live-video.md`, Sound).
+
 ## Porch package detection
 
 A local service checks the porch; a vision model confirms. The expensive call only happens when something likely
-changed.
+changed. The service's detector, masks, reference picture and model calls are in the `server-services` skill
+(`references/vision-checks.md`); this section is the camera and HA side.
+
+Before any of it, check what the camera can see:
+
+- **Protect's own package detection may not exist on your doorbell,** even with the HA switch on. Prove it with a real
+  package (`setup-and-health.md`, Smart detections).
+- **A doorbell without a downward package camera can't see a box set against the wall under it.** Test with the box
+  on the mat. Why: the first test box was invisible to both the detector and Protect.
 
 Rules that came from false alerts:
 
@@ -72,10 +96,17 @@ Rules that came from false alerts:
   visit. Why: each look costs about 2 cents, and the porch rarely changes otherwise.
 - **Never require doorbell or porch motion.** Why: the doorbell often logged nothing for a delivery; only the driveway
   camera saw the person.
-- **Use the lock as the "door used" signal** if there is no door contact sensor. Why: a resident picking the package
-  up is the other way the porch changes.
-- **Reuse a "yes" for 3 hours; retake the empty-porch reference only after 3 "no" answers in a row.** Why: keeps calls
-  down and stops one wrong "no" from making a package part of the empty picture.
+- **Use the lock as the "door used" signal** if there is no door contact sensor, and check one minute after an unlock
+  and again right after the relock. Why: a resident taking the package in is the other way the porch changes, and a
+  pickup went unnoticed until the next 5-minute poll.
+- **A confirmed package survives one bad reading.** Keep it until the vision model says the mat is empty; reuse a
+  "yes" for 3 hours instead of asking again. Why: one local-model miss two checks in a row auto-cleared a confirmed
+  package, and the empty-porch reference then absorbed the mailer.
+- **The empty-porch reference learns only from a clear check with no package confirmed.** Never re-save it when the
+  pill clears on its own. Why: once it holds a package, every later check is blind to it.
+- **After a person clears the pill, block re-flagging for about 3 minutes,** and retake the reference only once the
+  porch has been empty for about 15 s. Why: a check already running when the pill was cleared re-flagged it one
+  second later, and the speakers announced again.
 - **Keep HA in charge.** HA decides when to look (the visit sensor and automation) and announces; the service only
   answers "is there a package". Why: the rules live in one place and every front end shows the same pill.
 - **Gemini API from Python: send the key as `?key=`.** Why: the `x-goog-api-key` header returned 403 from Python. Route

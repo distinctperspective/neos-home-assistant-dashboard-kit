@@ -49,3 +49,12 @@ The URL is a password: don't echo it, don't paste it into chat, don't commit a `
 2. It also reports `ha_mcp_update`; tell the person when an update is available.
 3. If calls time out: from the same machine, `nc -z <host> <port>`. Closed through the configured host but open on
    the HA IP means the client is using an address that no longer routes (see above). Fix the URL; the server is fine.
+4. An MCP timeout doesn't mean Home Assistant is down. Query HA's REST API directly (`GET /api/` with a token) before
+   reporting an outage. Why: the MCP tool hung while HA answered normally over REST.
+
+## Restarts drop the session
+
+Restarting Home Assistant (or the VM it runs in) ends the ha-mcp session, and Claude Code doesn't reconnect on its
+own. Plan restarts near the end of a task, tell the person they may need to reconnect with `/mcp`, and keep a REST or
+SSH fallback for anything after the restart. Why: after a VM restart that fixed Matter commissioning, every MCP call
+failed until the owner reconnected by hand.

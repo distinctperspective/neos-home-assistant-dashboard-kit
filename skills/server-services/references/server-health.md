@@ -23,7 +23,7 @@ From `/system/info`, `/interface`, `/disk`, `/pool`, `/vm`, `/app`, `/alert/list
 | Fact | How | Gotcha |
 | --- | --- | --- |
 | CPU % | `100 - idle - iowait`, mean of the last minute | VM (guest) time counts as busy, which is right for a host running VMs |
-| Memory % | `used / sum(all columns)` | don't count the ZFS cache (`cached`): it gives memory back on demand, so it isn't in use |
+| Memory % | `used / sum(all columns)` | don't count the ZFS cache (ARC, `cached`): it gives memory back on demand, so it isn't in use. Counted, the server always looked nearly full; without it, a meaningful 74%, mostly one large VM. Say "excludes ZFS cache" in the chart's description so nobody adds it back |
 | CPU temperature | hottest core | |
 | Disk temperatures | latest non-zero reading in the last 30 min | disk temps are sampled every few minutes with zeros in between, so a short window sees only zeros |
 | Network | sum of `received` / `sent` over links that are up | netdata reports kilobits/s; multiply by 1000 for bits/s |

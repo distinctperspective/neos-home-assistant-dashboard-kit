@@ -1,6 +1,6 @@
 ---
 name: expo-phone-tablet
-description: This skill should be used when building or changing an Expo / React Native (Expo Router) app that is a custom Home Assistant front end on iPhone, Android phones and an Android wall tablet. It covers EAS Update and the fingerprint runtime, signing in to HA (home address first, Nabu Casa fallback), mobile_app registration and webhooks, background location as a Life360 replacement, Expo push through an HA script, Android release builds and wireless adb, the always-on tablet (idle screen, keep-awake, a Three.js floor plan in a WebView), and shared design rules. Use it when the user says "publish the phone update", "the update didn't show up", "family location", "geofence", "background GPS", "push alert", "install the APK", "adb", "tablet idle screen" or "fingerprint changed".
+description: This skill should be used when building or changing an Expo / React Native (Expo Router) app that is a custom Home Assistant front end on iPhone, Android phones and an Android wall tablet. It covers EAS Update and the fingerprint runtime, signing in to HA (home address first, Nabu Casa fallback), mobile_app registration and webhooks, background location as a Life360 replacement, Expo push through an HA script, Android release builds and wireless adb, the always-on tablet (idle screen, keep-awake, a Three.js floor plan in a WebView), shared design rules, and gestures, loading and confirm-with-progress actions. Use it when the user says "publish the phone update", "the update didn't show up", "family location", "geofence", "background GPS", "push alert", "install the APK", "adb", "tablet idle screen", "fingerprint changed", "the simulator didn't pick up changes" or "the swipe doesn't work".
 ---
 
 # Expo phone and tablet app for Home Assistant
@@ -19,7 +19,9 @@ Read the matching reference before you change that area:
 | Android builds, adb, APK installs, foreground service | `references/android.md` |
 | The docked tablet, idle screen, 3D plan WebView | `references/tablet-kiosk.md` |
 | Push alerts, silent pushes, who gets what | `references/push.md` |
-| Colors, percentages, headers, battery, Family rows | `references/design.md` |
+| Colors, percentages, headers, layout, mockups, maps | `references/design.md` |
+| Gestures, transitions, loading, confirm-and-progress actions | `references/ui-behavior.md` |
+| Metro, debug vs release builds, tests, formatting, disk space | `references/dev-loop.md` |
 
 Scripts (run as-is, they only read or connect):
 
@@ -56,13 +58,17 @@ Expo ships breaking changes every SDK. Don't trust remembered APIs.
    compiled but did the wrong thing.
 2. Add packages with `npx expo install <pkg>` (or `bunx` if `bun.lock` exists), never plain npm/yarn add. Why: it picks
    the version that matches the SDK; a newer one built but crashed at launch.
-3. Run `npx expo lint` and `npx tsc --noEmit` before calling anything done.
+3. Run `npx expo lint` and `npx tsc --noEmit` before calling anything done. They don't prove the app bundles: after
+   gesture, Reanimated worklet or animation code, also load it or run `npx expo export --platform <p>`. Why: a swipe
+   change passed both, then failed the worklet compiler and the app stopped running (`references/dev-loop.md`).
 4. Never hand-edit `ios/` or `android/`. They're generated (Continuous Native Generation) and `expo prebuild` wipes
    them. Configure native behavior in `app.json` and config plugins; local native code goes in `modules/<name>` as an
    Expo module. Why: a hand edit to `android/` vanished on the next prebuild, along with `local.properties`.
 5. Routes live in `src/app/` (every file is a screen, `_layout.tsx` is a navigator). Keep components, hooks and HA
    code outside it, or Expo Router turns them into routes.
 6. Expo Go can't run this app (background location, custom native modules). Use a development or release build.
+   Iterate on a Debug build with Metro in watch mode (never `CI=1`); a Release build ignores Metro. Why: "the
+   simulator didn't pick up changes" cost 3-minute rebuilds per nudge.
 
 ## OTA updates: the short version
 
@@ -84,6 +90,10 @@ Details and the multi-runtime procedure are in `references/ota.md`.
   Before saying a feature is broken, check which update that phone started on (the app should report it, see
   `references/ota.md`). Why: a new "phone is charging" report "didn't work", and the only problem was that no phone
   had restarted since the publish.
+- Before telling anyone how to get an update, check how this app applies one and give exactly those steps. Why: people
+  were told "close and reopen twice" for days while the app only applied updates from its own Restart prompt.
+- Test the empty case of every combined element before publishing. Why: a "garages open" pill crashed every phone at
+  launch once no garage was open, and a crashing update takes two launches to recover.
 
 ## Talking to Home Assistant: the short version
 
@@ -131,7 +141,8 @@ Details in `references/location.md` and `references/ios.md`.
 2. Read the Expo docs for the SDK in `package.json` for any Expo API you touch.
 3. Make the change. Comment the *why* in the code, with the date and the failure that taught it.
 4. `npx expo lint` and `npx tsc --noEmit`.
-5. If you added a package, a config plugin, a native module or touched `app.json` or the root `.gitignore`, run
+5. Load any new native module lazily (`require` inside try/catch where it's used, see `references/ota.md`).
+   If you added a package, a config plugin, a native module or touched `app.json` or the root `.gitignore`, run
    `scripts/fingerprints.sh`. A changed fingerprint means native builds for every platform affected; ask first.
 6. Otherwise publish the EAS update and say which devices still need a restart to see it.
 7. For anything about location, read back HA's debug events from a real drive before claiming it works. Never state a
@@ -144,5 +155,11 @@ Full list in `references/design.md`. The ones people trip on:
 - Percentages are whole numbers rounded up (`Math.ceil`). Never `0.05%`.
 - Screen headers sit at the left, beside the back arrow. Never centered.
 - No borders, outlines or backdrop discs unless asked. Separate with fill, spacing and type.
-- Lock, unlock and garage open/close always go through a slide-to-confirm on a bottom sheet.
+- Lock, unlock, garage, car and routines go through one shared slide-to-confirm card that shows progress until HA
+  reports the result, failing only after a per-device timeout (lock 20 s, garage 40 s, car 45 s). Why: a 5 s timeout
+  said "didn't respond" just before every garage door moved (`references/ui-behavior.md`).
+- Turn off iOS swipe-back (`gestureEnabled: false`) on any screen with a horizontal control (sliders, slide-to-dim
+  rows, panning maps, swipeable charts). Why: each of those screens got swiped away mid-drag.
+- Check every new row of chips or labels at about 360 pt wide (budget Android). Why: labels were cut off on a family
+  phone while the emulator and the owner's phone were wider.
 - Shared colors and formatters live in one module used by every screen (and mirrored by other front ends).

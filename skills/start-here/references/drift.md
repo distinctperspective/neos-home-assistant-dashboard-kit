@@ -49,10 +49,23 @@ picked person only").
 4. **Shared look written down once:** colour tokens by meaning, icon names, wording and rounding in the project's
    CLAUDE.md and one small module per codebase (`familyRow.ts`, `Shared.swift`) that every screen of that feature
    uses. A highlight colour changed on the TV ("stop the grey") is changed in those modules, so every surface gets it.
-5. **Compare screenshots side by side** for every changed feature: phone, tablet, Mac, TV, watch in one image. Look
-   drift is obvious next to each other and invisible one screen at a time.
-6. **Name surfaces in every change.** A change request isn't done until each surface that shows that thing is
-   updated, or the person agreed to leave one out.
+5. **Reuse the control, don't rewrite it.** When a control (a Goodnight button, a lights-on count, door buttons)
+   appears on a new screen in the same codebase, import the component and hook that already exist and add a variant
+   prop for the layout. Why: a new idle screen's rewritten Goodnight button lost the progress spinner, and its lights
+   button counted every light Goodnight knows (25) instead of the ones that were on.
+6. **Compare screenshots side by side** for every changed feature: phone, tablet, Mac, TV, watch in one image. Look
+   drift is obvious next to each other and invisible one screen at a time. Two surfaces defining the same colour
+   token doesn't make them match; only the screenshots do.
+7. **Name surfaces in every change.** First establish which surfaces a request is for, and which surface a "didn't
+   work" screenshot came from. A fix to an existing element goes to every surface that has it; the request isn't done
+   until each is updated or the person agreed to leave one out. A new element goes only on the surfaces named; offer
+   the others in one line and record the answer in the feature matrix. Why: a fix went to the phone and tablet while
+   the "didn't work" screenshot was from the Mac, and a lock row added to the desktop unasked drew "why would desktop
+   need it".
+8. **Shared records change for every writer at once.** When HA stores a record that several apps edit (places, a
+   schedule in a helper or file), extending its format must keep old records working, and every app that saves it is
+   updated in the same change or made to keep keys it doesn't know. Until then, warn which editor would wipe the new
+   fields. Why: the Mac place editor would have erased new per-person alert settings on its next save.
 
 ## Per-change routine
 

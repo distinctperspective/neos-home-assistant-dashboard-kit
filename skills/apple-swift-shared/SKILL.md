@@ -1,6 +1,8 @@
 ---
 name: apple-swift-shared
-description: This skill should be used when building or changing a native macOS Home Assistant app in SwiftUI (a menu-bar or floating desktop window built as a Swift package with a build.sh that installs to /Applications), or when sharing its Swift files with an Apple TV app. It covers the HAStore WebSocket connection, service calls, authenticated image loading, alert routing with isForMe, `#if os(macOS)` guards, the Platform.swift shim, moving view-free logic into `*Core.swift` or Shared.swift so tvOS compiles it, building both targets, xcodegen project.yml file sharing, the Material Design Icons font and theming.
+description: This skill should be used when building or changing a native macOS Home Assistant app in SwiftUI (a menu-bar or floating desktop window built as a Swift package with a build.sh that installs to /Applications), or when sharing its Swift files with an Apple TV app. It covers the HAStore WebSocket connection, service calls, authenticated image loading, alert routing with isForMe, `#if os(macOS)` guards, the Platform.swift shim, moving view-free logic into `*Core.swift` or Shared.swift so tvOS compiles it, building both targets, xcodegen project.yml file sharing, the Material Design Icons font and theming. It also covers
+SwiftUI pitfalls on the Mac (hit testing, animations eating CPU, maps, desktop notifications, "lock this Mac"), a lit 3D
+floor plan in RealityKit or SceneKit, and preparing images and 3D models for dark screens.
 ---
 
 # Native Mac app for Home Assistant, shared with tvOS
@@ -70,7 +72,28 @@ same way on the Mac and in the tvOS app bundle. SwiftPM's `Bundle.module` would 
 - Route desktop alerts with `isForMe(to)`: an empty `to` means everyone; otherwise match the signed-in HA user's
   `person.*` (by `user_id`) to its push helper. When the user can't be matched, show only alerts for everyone; anything
   else puts one person's private alerts on someone else's screen.
-- Keep the token in the Keychain (service = bundle id), never in UserDefaults or a plist.
+- Keep the token in the Keychain (service = bundle id), never in UserDefaults or a plist. Sign with a stable
+  development identity: ad-hoc builds asked for the Mac password on every rebuild.
+- Never clear the last good data on a failed or empty fetch; retry an empty reply quickly, and draw cached charts at
+  once while fresh data loads. An empty forecast during a short HA dropout otherwise stayed on screen for 30 minutes.
+- Act on the signed-in person leaving ("lock this Mac") only after a real `home` → `not_home` change that still holds
+  60 s later. Every HA restart flips presence for half a second and locked the owner's laptop twice in one day.
+  Details for both in `references/hastore.md`.
+
+**Mac UI** — full list with fixes in `references/swiftui-pitfalls.md`
+
+- `.allowsHitTesting(false)` on decorative layers and an explicit `.zIndex` on overlays. A clipped header photo
+  swallowed every click, and slide-in screens slid out behind the home page.
+- Run looping effects as Core Animation layer animations, not SwiftUI `repeatForever`. SwiftUI re-laid out the whole
+  panel every frame at ~55% of a core.
+- Open slide-outs on click, never hover, and let custom mouse handling pass the window's top ~44 pt drag strip through.
+- Check `isFinite` before `Int(...)` of any ratio. A day with 0 miles crashed the app.
+
+**3D plan and images**
+
+- For a lit 3D floor plan (RealityKit, SceneKit, or the tablet's Three.js page), read `references/3d-floor-plan.md`
+  first. Renderers silently drop lights past ~16 (RealityKit) and leaks through walls look random.
+- For cutouts, large images drawn small, and photoreal product models, read `references/visual-assets.md`.
 
 **Sharing with tvOS** — full pattern in `references/sharing-with-tvos.md`
 
@@ -123,11 +146,18 @@ first time one of them is edited.
 - One-shot test hooks read from UserDefaults and removed on use (`defaults write <bundle id> testOpenURL /family`,
   `testSnapshot 5`). The snapshot hook draws the window's views into a PNG, which still works when the display is asleep
   and screen captures come back black.
+- Check the app through these hooks and its log, not by clicking the real desktop with synthetic clicks while the
+  owner may be using it. If a click doesn't land where expected, stop and say so. Why: clicks meant for the panel
+  landed in the owner's other windows and opened a stray browser tab.
 
 ## Files
 
 - `references/hastore.md` — the store's connection, batching, commands, HTTP helpers and alert routing, with code.
 - `references/sharing-with-tvos.md` — Platform.swift, guards, the Core-file pattern, project.yml.
-- `references/build-and-install.md` — Package.swift, build.sh, Info.plist keys, signing, window vs menu bar.
+- `references/build-and-install.md` — Package.swift, build.sh, Info.plist keys, signing, window vs menu bar,
+  notifications that never appear, disk space and macOS shell gaps.
+- `references/swiftui-pitfalls.md` — layering, hit testing, animation CPU, mouse and scrolling, maps, numbers.
+- `references/3d-floor-plan.md` — tracing the layout, Blender models, light budgets, idle cost, RealityKit gotchas.
+- `references/visual-assets.md` — cutouts on dark backgrounds, pre-scaled images, photoreal product models.
 - `scripts/build.sh` — template build/install script (fill in names from `config.yaml`).
 - `scripts/fixed-uuid.py` — pins LC_UUID so Local Network permission survives rebuilds.

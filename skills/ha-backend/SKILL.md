@@ -31,6 +31,16 @@ Before adding a feature, ask: is this a fact about the house (HA) or a way of sh
 "low battery is 30%", "the next tier starts in 412 gal", "which calendars are shared" are facts. Colors, "412 gal"
 vs "0.4 kgal", which card it sits on, are presentation.
 
+Three cases that look like app work and aren't:
+
+- **Alert thresholds are helpers, and the apps color by the same number.** Why: apps showed a battery red at 20%
+  while HA alerted only under 10%, so the owner saw red and nobody was told.
+- **A source only the home LAN can reach** (a local controller API) is fetched by HA (command_line or rest sensor)
+  and published. Why: an irrigation chart read from the controller at home and rebuilt from HA history away
+  differed, and app-written caches went stale whenever nobody opened the screen at home.
+- **A display choice that must match everywhere** (a unit like Wh/mi vs mi/kWh) is an `input_select`. Why: as a
+  per-device setting, two screens showed the same number in different units (see `references/patterns.md`).
+
 Put the user's own entity ids in `config.yaml` (see `templates/config.example.yaml`), never in the skill or in
 app constants that duplicate HA.
 
@@ -84,12 +94,40 @@ Follow this order every time:
   (`/backup/*.tar` → `homeassistant.tar.gz` → `data/automations.yaml`).
 - Put the reason in `description`.
 
+## Working on a live house
+
+- **Before replacing or removing a device, search everything that references it, swap, then search again.** HA
+  skips missing entities silently. Why: a bedtime scene kept targeting a removed light, so its replacement stayed
+  on every night. Checklist in `references/devices-and-integrations.md`.
+- **Create a new enable helper and turn it on before adding it as a condition.** Why: helpers start off, and a new
+  "motion lights" switch would have silently disabled six automations.
+- **A new alert goes only to the person who asked.** Why: charging alerts went to the whole family, and the owner
+  had to say "only me" twice.
+- **Say when you forced a test condition, and confirm it's back.** Why: a freeze line raised to 55° for a
+  screenshot showed the owner "Lows under 55°".
+- **Test on scratch ids, render templates instead of firing fake events.** Why: a one-row test import overwrote
+  the first hour of three years of cost history; a fake doorbell event would write a false timeline entry.
+- **A fix that stops data loss ships with a backfill** (see `references/patterns.md`).
+
 ## Diagnose before explaining
 
 When something failed, read the evidence first: the entity's history, the automation trace, the HA log, the
 debug events the apps fire. Never state a guessed cause as fact; if you must say something first, label it
 unverified. Why: a confident wrong cause ("the app wasn't opened after the reinstall") cost the owner's trust and
 sent them after the wrong fix; the real cause was in the app's debug events.
+
+Evidence that settled real cases:
+
+- **The logbook context.** A `user_id` means a person did it in an app; no context means it came from outside HA
+  (the device, its own app, a wall switch). Why: a run blamed on a connection blip was the owner changing a
+  setting, and a thermostat "off" came from its own app.
+- **HA's log of what was actually requested.** Why: "the switch didn't work" was a tap on the other line's button.
+- **The other sensors in the room**, before changing an automation. Why: a flapping garage light was a spider web
+  on the camera lens.
+- **Timestamps per leg** (trigger → decision → command → device confirms) before proposing a speedup. Why: 5 of
+  8 seconds in a face unlock were the lock vendor's cloud.
+- A dry run that only reached the "already done" branch tested nothing. Say so and run it once for real with the
+  owner's OK.
 
 When the owner asks "why", give the diagnosis and stop. Mention unrelated problems you notice and ask before
 fixing them.
@@ -146,12 +184,15 @@ Load only the one the task needs.
 
 | File | Covers |
 |---|---|
-| `references/patterns.md` | template sensors, command_line, request hand-off, shell_command, 16 KB, recorder schema, websocket/REST auth, webhook triggers, statistics import |
+| `references/patterns.md` | template sensors, Jinja gotchas, command_line, request hand-off, shell_command, 16 KB and big lists, recorder schema, backfilling, chart downsampling, apps that edit HA objects, websocket/REST auth, webhook triggers, statistics import |
+| `references/automations.md` | enable helpers, room-empty and occupancy rules, motion lights, "outside dark", cloud commands that fail or hang, scenes |
+| `references/alerts-and-timeline.md` | who gets an alert, thresholds, appliance status alerts, quiet hours, announcements, alert text, the house timeline, per-person read/unread |
+| `references/devices-and-integrations.md` | replacing and cleaning up devices, duplicate integrations, offline vs low, batteries, hung cloud integrations, who changed it, ecobee, TVs and Cast, Govee, HomeKit, Tuya, irrigation |
 | `references/mobile-app.md` | registration, update_location, sensors, fire_event, 410, home-first sends, backlog |
-| `references/network.md` | UniFi new-device guard, internet failover on real HTTPS checks, per-line gateway speed tests |
-| `references/locks-and-presence.md` | Aqara U200 over Matter, who-unlocked limits, FP2/FP300/FP400 zones, entity-id takeover, auto-unlock rules |
-| `references/energy-and-utilities.md` | Entergy, WaterSmart tiers and cost statistics, gas via RTL-SDR + rtlamr, Generac log, period queries |
-| `references/weather.md` | NWS station script, filling empty readings from recent observations, last-good answer |
+| `references/network.md` | UniFi new-device guard, internet failover on real HTTPS checks, line plans and latency alerts, per-line speed tests, finding an unknown device |
+| `references/locks-and-presence.md` | entity-id takeover, Aqara U200 over Matter, who-unlocked limits, Matter commissioning, FP2/FP300/FP400, auto-unlock, arrive/leave alerts, what feeds a person, zones, trips |
+| `references/energy-and-utilities.md` | Entergy, WaterSmart tiers and cost statistics, Green Button history, gas via RTL-SDR + rtlamr, Generac log, period queries |
+| `references/weather.md` | NWS station script, filling empty readings, last-good answer, daily highs/lows and night periods, rain maps |
 | `references/calendars.md` | label-driven calendar list, Remote Calendar feeds, shared calendars, avatars |
 | `references/remote-access.md` | Nabu Casa fallback, local-only kiosk users, add-on cleanup, closing port forwards |
 | `references/house-modes.md` | Day/Night/Sleep modes, Goodnight (lock, garages, lights with a skip list, TVs) |

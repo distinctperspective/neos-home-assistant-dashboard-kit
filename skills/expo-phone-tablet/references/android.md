@@ -53,6 +53,13 @@ adb devices -l
   isolation, or the two devices on different access points or bands that don't pass traffic between clients. Moving
   one of them to another access point made it work. Check the network before blaming adb. A data USB cable always
   works.
+- `adb connect` fails with "host is down" while the phone is reachable: the access point may be dropping ARP
+  broadcasts (Proxy ARP, multicast/broadcast control, Wi-Fi 7 MLO). It connects once the phone sends traffic to the
+  computer first. Why: a phone on a Wi-Fi 7 access point connected only after it had contacted the computer, while a
+  tablet on another access point worked.
+- `adb tcpip 5555` over USB turns on wireless adb without a pairing code. It resets on reboot.
+- During USB setup, keep the phone awake with `adb shell svc power stayon usb`, and turn it off again afterwards. Why:
+  a family phone kept locking in the middle of sign-in.
 - Pass `-s <serial>` when more than one device is attached.
 
 ## Optional native modules (keeping old installs on the runtime)
@@ -94,6 +101,16 @@ service helper below) are loaded with `requireOptionalNativeModule` and left out
 - Google Maps on Android needs an API key. A Leaflet/MapLibre page in a WebView with free vector tiles avoids that.
 - Headless Chrome screenshots of a WebGL map come out blank. Test map pages in a simulator's browser instead.
 - `adb exec-out screencap -p > shot.png` to see what the phone shows.
+
+## Other Android gotchas
+
+- Text input inside an RN `Modal` sheet: listen for keyboard show/hide and pad the sheet by the keyboard height.
+  `KeyboardAvoidingView` does nothing inside a Modal on Android. Why: a "paste calendar link" field sat behind the
+  keyboard.
+- Android's time format puts a narrow no-break space (U+202F) before AM/PM. To style the parts separately use
+  `Intl.DateTimeFormat(...).formatToParts()`, or split on `/\s/u`; never on `" "`. Why: the idle clock printed "PM" at
+  full size.
+- The platform reverse geocoder needs location permission, which a wall panel doesn't have (see `location.md`, trips).
 
 ## Widgets
 

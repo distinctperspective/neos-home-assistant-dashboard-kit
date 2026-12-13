@@ -85,8 +85,24 @@ xcrun devicectl device install app --device <devicectl id> <path>/<App>.app
   `~/Library/Developer/Xcode/UserData/Provisioning Profiles` so Xcode makes ones that include them.
 - While someone is pairing a new iPhone, don't poll `devicectl device info`: each call restarts pairing and dismisses the
   Trust passcode screen.
-- devicectl can install over Wi-Fi to a paired phone; a cable is the fallback.
 - After a native install, the phone must be **opened once** before background location runs on the new build.
+
+### A new phone, a locked phone, a phone that vanished
+
+- Pair a new iPhone over a cable first. The Developer Mode switch appears in Settings only after Xcode has connected to
+  the phone (open Devices and Simulators, or attempt an install). Why: the switch couldn't be found on two phones until
+  Xcode's device window was opened.
+- Keep the phone unlocked, awake and connected for the whole build and install. Why: one build failed when the phone
+  rebooted into Developer Mode partway through, and an install timed out because the phone fell asleep.
+- A locked phone refuses the install. Retry about every 15 s in the background until it's unlocked, and retry once on a
+  timeout.
+- "The developer disk image could not be mounted": first the phone is locked; if it's unlocked, the phone's iOS is
+  newer than this Xcode supports. Why: two family phones failed with it, one locked, one ahead of the Mac's Xcode.
+- devicectl installs over Wi-Fi to a paired phone, but Wi-Fi visibility lapses some time after the last cable
+  connection. If `devicectl list devices` says "unavailable", opening Xcode can trigger rediscovery; otherwise ask for a
+  cable at once. Why: rounds of "unavailable" and "locked" kept the owner waiting, and one phone showed up only after
+  Xcode was opened.
+- Check disk space first (`dev-loop.md`).
 
 ## Debugging on a device
 
@@ -103,4 +119,16 @@ xcrun devicectl device install app --device <devicectl id> <path>/<App>.app
 - Apple targets (widgets, watch, notification service extension) through `@bacons/apple-targets` change the runtime of
   both platforms (see `ota.md`).
 - A WebView page's first `postMessage` can fire before the React Native bridge exists. Start from `onLoadEnd`.
+- iOS 26 draws the React Native `Switch` at the top of a taller box than the app expects. Wrap it in a box the size of
+  the native switch and center that box in the row. Why: every switch row looked off-center against its label.
+
+## What an iOS app can't see
+
+An app can read only the current audio output route, not Bluetooth or CarPlay connections. A car whose Bluetooth
+becomes the default speaker shows up there even with nothing playing; wireless CarPlay units and Bluetooth devices
+that show "Connected" in Settings often don't. For those, use a Shortcuts personal automation ("When CarPlay connects"
+or "When <device> connects", Run Immediately) that runs an App Intent reporting to HA (the event side is in the
+`ha-backend` skill, `mobile-app.md`). Prove the signal with one real connection before promising automation on it
+(garage auto-open). Why: a car worked only because it took over audio; a motorcycle's CarPlay unit reported nothing,
+and a request for "more Bluetooth discovery" was impossible on iOS.
 - MapKit JS tokens are JWTs you sign with a Maps key and they expire. Note the expiry date and re-sign before it.

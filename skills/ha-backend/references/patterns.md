@@ -51,6 +51,16 @@ template:
   `{% from 'x.jinja' import room_schedule %}`. A macro returns a string; return JSON and `| from_json` it.
 - State is limited to 255 characters. Anything bigger is an attribute.
 
+Jinja gotchas that cost time:
+
+- **`this` may be missing in the trigger's `actions` variables**; it is reliable in the sensor's own `state` and
+  `attributes` templates. Render the `this` guard once to check it sees the old value, or put merge logic in a
+  `custom_templates` macro called from the state and attribute templates. Why: a 7-day freeze merge written in the
+  action variables silently kept only one side.
+- In Jinja test inputs write `none`, not `null`. Why: a test failed on `null` and looked like a logic bug.
+- `| capitalize` lowercases everything after the first letter. Build capitals into the text instead. Why: an alert
+  read "Tomorrow night (wednesday)".
+
 ## The 16 KB attribute limit
 
 The recorder does not store attributes over 16 KB (it logs a warning once per entity). The live state still has
@@ -61,6 +71,12 @@ them, so the apps see them, but history, restarts of state-based sensors and any
   that one.
 - Forecast-heavy sensors (hourly + daily forecasts) will exceed it. That's fine if nothing needs their history;
   say so in the package comment so nobody "fixes" the warning.
+
+**Big lists cost bandwidth even under 16 KB.** HA pushes the whole attribute to every subscribed client on every
+change. Keep a short list (24 h, 60 items) for always-on clients and a separate long one (7 days) only for the
+screens that need it. The long sensor copies entries from the short one, so the rules for what goes on the list
+live in one place; backfill the long one from the recorder once. Why: a week of timeline was about 110 KB, resent
+about 50 times a day to a wall tablet and a desktop app that only showed the last day.
 
 ## command_line sensors running Python
 
@@ -94,6 +110,11 @@ command_line:
 - **Templated arguments**: strip them in the template (`regex_replace('[^a-z0-9 ]', '')`) and validate again in
   Python. The command line is built from helper values anyone with access can set.
 - `command_line.reload` picks up changes without a restart.
+- **Test a script the way HA runs it**: `homeassistant.update_entity` on the sensor, then read its state. Why: the
+  SSH add-on lacks Python libraries Core has, so a script failed in the add-on shell and worked in HA.
+- **Read settings from the helper's current state**, with a saved copy as fallback, never from recorder history.
+  Why: a script took the electric rate from the recorder; the 10-day purge deleted it and every cost went blank.
+- **A guard or safety sensor keeps its last good list through one failed check** (see `network.md`).
 
 ## Running a job on request
 
@@ -150,6 +171,43 @@ c = sqlite3.connect("file:/config/home-assistant_v2.db?mode=ro", uri=True, timeo
 
 `scripts/recorder_query.py` has the states and events queries.
 
+## Backfilling
+
+**A fix that stops lost events or readings ships with a backfill** of the gap, in the same change. Skip anything
+already present, run it twice to prove the second run adds nothing, commit the one-off script, and say what can't
+be recovered. Why: the owner had to ask "no backfill?" after a garage fix; seven missed opens were in state
+history, alerts nobody received were not.
+
+- **`/api/history` skips attribute-only changes by default.** Ask for every change
+  (`significant_changes_only=false`, full attributes, no `minimal_response`) in 6-hour chunks (~10 s each). Why: the
+  default returned 37 readings for a day of per-minute values.
+- Don't scan a large recorder database (~1.4 GB) for attribute history from a shell on the HA box. Why: a
+  read-only scan sat waiting on disk for over 10 minutes.
+- If you kill a remote job with `pkill -f <pattern>`, make sure the pattern can't match your own SSH command. Why:
+  it killed its own session.
+
+## Charts over long ranges
+
+When HA groups minute data into slots, plot each slot's **highest** minute for metrics whose header shows a peak
+(CPU, memory, temperature, throughput) and the **lowest** for metrics whose header shows a low (Wi-Fi experience).
+The header's value then appears on the graph. Why: averages drew a 96% CPU peak as 52%, and a daily speed test of
+about 1,100 Mbps as 83.
+
+## Apps that edit HA objects
+
+- **Read the whole record and write back every field**, including ones this app's editor doesn't show. Why: saving
+  a place on the desktop app threw away per-person choices made on the phone.
+- **Keep the previous object before a save, rename or delete** (in a log or a debug event) so it can be restored.
+  Why: a desktop editor crashed mid-edit and deleted two zones, and an existing place was renamed when a new one
+  was meant; only noted coordinates saved them.
+- **New records start with a sensible default for who gets alerts** (everyone), and the UI flags an empty list as
+  "nobody gets these". Why: places added on the phone alerted nobody while their toggles looked on.
+- **A display choice every surface must share** (an efficiency unit, Wh/mi vs mi/kWh) is an `input_select`: every
+  surface reads it, any can switch it, and the owner is told it changes everyone's screens. HA keeps storing in one
+  unit. Why: as a per-device setting, the desktop showed Wh/mi while the phone showed mi/kWh.
+- **Values a screen shows but app code must not hold** (a guest Wi-Fi password for a join QR code) live in
+  `input_text` helpers in password mode, read at run time. Decode a generated QR image before saying it works.
+
 ## Talking to HA from scripts
 
 | Where the code runs | URL | Token |
@@ -162,7 +220,8 @@ Core's own `SUPERVISOR_TOKEN` is refused by the Supervisor's websocket proxy, so
 a long-lived token. The owner creates it in their profile (an API client can't mint one); store it in
 `secrets.yaml`, read it at run time with a regex, never print or log it.
 
-Websocket calls worth knowing: `recorder/import_statistics` (returns at once; 32k rows took about 30 s to land),
+Websocket calls worth knowing: `recorder/import_statistics` (returns at once; 32k rows took about 30 s to land, so
+wait before deciding it failed),
 `recorder/statistics_during_period`, `config/entity_registry/list`, `config/label_registry/list`,
 `lovelace/dashboards/list`, `hacs/repositories/list`.
 
@@ -190,3 +249,7 @@ HA's Energy preferences won't take a fixed price on an external statistic. Compu
 as its own external statistic (`yourdomain:water_cost`) with `recorder/import_statistics`, then select it as the
 source's cost. Re-importing the same hours overwrites them, so a script can recompute a whole billing cycle each
 run.
+
+**Test an import on a throwaway statistic id, never the live one.** Why: a one-row "is it saving?" test on the real
+cost statistic overwrote the first hour of three years of history, because the full import simply hadn't landed
+yet.

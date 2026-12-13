@@ -68,9 +68,11 @@ exec ffmpeg -hide_banner -loglevel warning -fflags nobuffer -flags low_delay \
 
 ## Publishing the relay to the apps
 
-The apps don't hard-code the relay. HA publishes it in a template sensor (`sensor.doorbell_talk`) with attributes
-`camera`, `url`, `username`, `password` (the password from `!secret`). It opens only the relay. Home network only
-until there's a safe way in from outside.
+The apps don't hard-code the relay's address. HA publishes it in a template sensor (`sensor.doorbell_talk`) with
+attributes `camera` and `url`. The login does **not** go in attributes: every HA user can read them and the recorder
+stores them (a review found `username` and `password` there). Ship it to the apps from a git-ignored secrets file or a
+token-protected endpoint, and exclude any sensor that once carried it from the recorder. Home network only until
+there's a safe way in from outside.
 
 ## Testing without a phone
 

@@ -38,6 +38,9 @@ template:
 - Remote Calendar polls slowly. An automation that runs `homeassistant.update_entity` on every
   `family_calendar`-labeled calendar every 15 minutes keeps them fresh, so label membership also decides refresh.
 - Community or school feeds (Timely and similar) work the same way.
+- **Only Google's "Secret address in iCal format" works.** The embed link and the public address don't. Why: the
+  owner pasted both and both failed. If OAuth is ever used, publish the consent screen: Testing mode cuts HA off
+  every 7 days.
 
 ## Avatars for shared calendars
 
@@ -59,3 +62,7 @@ homeassistant:
 - Feed descriptions are often HTML. Convert to plain text in each app (formatting, so app-side is right).
 - Multi-day timed events (10 am-4 pm on each of ten days) come back as one event; decide in each app whether to
   show it every day. A first version showed it only on its first day.
+- **Merge one event across family calendars by its UID**, which Google keeps on every invitee's copy, and show one
+  row with several avatars. Show an empty title as "(No title)".
+- **An event running 00:00 to 00:00 on whole days is all-day.** Why: Google's "Out of office" days showed as
+  "12:00 AM - 12:00 AM" timed rows.

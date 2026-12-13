@@ -39,6 +39,9 @@ tvOS app alike.
 6. `codesign --force --deep -s "<identity>"`. Add `--entitlements` and copy `embedded.provisionprofile` only when a
    profile exists (communication notifications need one; let Xcode create it once for that bundle id and keep it in
    `signing/`). Without a profile the app still runs, alerts just lack the photo.
+   Sign with a stable Apple Development identity, never ad hoc (`-s -`). Why: the Keychain's "Always Allow" grant is
+   tied to the code signature, so ad-hoc builds asked for the Mac password on every rebuild, and the owner took it
+   for a problem with their HA token.
 7. `--install`: `pkill -x <Exec>`, replace `/Applications/<App>.app`, `open` it.
 
 ## The fixed UUID
@@ -65,6 +68,10 @@ icon, Cmd-Tab), at the owner's request: a free window like Apple's Home app. Eit
 - Save the frame with `setFrameAutosaveName` so it reopens where it was.
 - Drive the HAStore's `panelVisible` from occlusion, not from `isVisible`: a window behind others is visible but not
   seen.
+- A standard menu-bar dropdown (`MenuBarExtra`, `NSMenu`) closes on any outside click. For a panel that stays up,
+  show your own borderless floating window anchored under the status item, with a pin toggle, and compute its origin
+  from the status item's screen `visibleFrame`, clamped to that frame. Why: the owner complained the tray vanished
+  whenever they clicked away, and the first custom panel opened below the bottom edge of the screen.
 - `Settings { EmptyView() }` plus `CommandGroup(replacing: .appSettings) {}` removes the empty Settings menu item when
   settings live inside the app's own UI.
 
@@ -78,3 +85,33 @@ The store's `pushes` subject feeds `UNUserNotificationCenter`:
 - Attach a camera still by fetching `/api/camera_proxy/<entity>` through the store, writing it to a temp file, and
   adding a `UNNotificationAttachment`.
 - Put the alert's in-app path (`/camera/<id>`) in `userInfo`; on click, show the window and navigate there.
+- Ship an app icon (`CFBundleIconFile` plus an `.icns` in Resources). Without one, alerts show a blank square.
+
+Expo pushes reach phones only, which is why the HA push script also fires the custom event the desktop subscribes to.
+
+### When alerts never appear
+
+Check in this order, and log each step to the app's log file:
+
+1. The event arrived and `isForMe` passed.
+2. `getNotificationSettings()` says authorized. Notifications can be off for the app with no prompt ever shown; open
+   System Settings → Notifications → the app.
+3. The error from `UNUserNotificationCenter.add(_:)`. Log it; never swallow it.
+4. Restart the app after any permission change.
+5. A blank square instead of the icon: no icon, or a stale icon cache. Re-register the bundle with `lsregister -f
+   /Applications/<App>.app` and `killall NotificationCenter`.
+
+Why: the event reached the Mac and matched the user, but notifications were switched off for the app and a swallowed
+`add()` error hid it. Once they were on, alerts showed a blank square until the app had an icon and the cache was
+refreshed.
+
+## The build machine
+
+- Check free space (`df -h ~`) before a full native rebuild. Why: two full rebuilds took the disk under 1 GB free.
+- Safe to clear: old `~/Library/Developer/Xcode/iOS DeviceSupport` folders (keep the newest per device), this
+  project's own build folders and DerivedData, and the npm cache. That freed about 57 GB.
+- Never clear a cache a running process uses. A `uvx`-launched MCP server runs out of the uv cache; clearing it would
+  have broken a server that had been up for days. Ask before deleting simulators or other projects' `node_modules`.
+- macOS has no `timeout` command. Use `gtimeout` (coreutils) or a background job plus `kill`, and check the command
+  actually ran before reporting its result. Why: an install was reported as "timed out, the device was unreachable"
+  when it had never run: `timeout: command not found`.

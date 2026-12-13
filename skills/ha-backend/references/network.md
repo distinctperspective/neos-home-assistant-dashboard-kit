@@ -35,6 +35,22 @@ decides:
   match" means that line.
 - Line load: each WAN port's own traffic as a percentage of its rated speed (the busier direction), kept in a CSV
   under `/config` for the history chart, plus long-term statistics sensors.
+- **Publish each line's advertised speeds from HA**, from the integration's reported plan name and the provider's
+  published figure for that plan, not from memory (yours or the owner's). Why: the owner believed the backup line
+  had hundreds of Mbps; its plan name was the provider's throttled standby tier (about 500 Kbps).
+- **Latency alerts per line**: each line gets its own limit as an editable helper (fiber about 30 ms, satellite
+  about 120 ms). Trip after 5 minutes over, clear after 10 minutes under 80% of the limit, one alert each way,
+  nothing on HA restart. Test by lowering the limit, then restore it. Why: one shared limit flags normal satellite
+  latency, and the owner asked for no in-and-out storms.
+
+**The switch control's wording**: confirm with "Move from <current> to <other>?", and change the "On <line>" banner
+only after the router has actually moved, showing "switching" meanwhile. Why: the owner reported the switcher
+"never switched"; HA's request log showed he had tapped the single "Use …" button, which always sits on the standby
+line. A mid-switch screenshot still showed the old line because the banner waits for the router.
+
+**A dry run that only reaches "already done" doesn't test the change.** Say the real switch is untested and run it
+once for real with the owner's OK. Why: every dry run passed, and the first real press failed with "Active WAN is not
+first priority WAN".
 
 Started with `script.turn_on` by the apps, through the request hand-off (see `patterns.md`), because adding a
 `shell_command` needed a restart at the time.
@@ -77,6 +93,29 @@ Any client UniFi hasn't seen before is blocked until an admin approves it.
 - Show it only to HA admins in the apps (pill on Home, a section on Network).
 - Not proven: whether `block-sta` works on wired clients. Check the first wired one that gets held.
 - For "a device can't get online", read the sensor's pending and denied lists first.
+- **Keep the last good list through one failed check**, with an error note. Why: one HTTP 500 from UniFi blanked
+  the guard sensor for a minute; a device first seen right after would have been blocked with no alert.
+
+## Identifying an unknown device
+
+Work from evidence: the MAC prefix (maker), open ports (Tuya local control is TCP 6668), a Tuya UDP broadcast
+(protocol version, product id), the DHCP hostname (`lwip0` means a small gadget, not a phone or laptop), first-seen
+time, access point and signal. Rule out each device the owner names by its own network entry, then watch the
+network live while the owner unplugs candidates. Change nothing on the network without a yes. Why: guessing by room
+went nowhere; unplugging while watching found it in minutes.
+
+## Other UniFi gotchas
+
+- **Re-adding the UniFi Network integration** (it fails to load after a console update changes the site id) brings
+  back every client tracker. Turn off client tracking in its options and delete the trackers. Why: it restored 51
+  Wi-Fi trackers the house no longer used for presence.
+- **Firmware 8.x access points report radio-level Wi-Fi experience as -1**, even with clients, on every API
+  including v2. Compute it in HA as the average of the per-client satisfaction for that access point and band; this
+  matched UniFi's own number within one point on a 6.x access point.
+- **Before promising a threats view**, check that IDS/IPS is on (off means nothing was recorded), that HA's local
+  UniFi account may read system and traffic logs (it got 401), and what throughput the gateway keeps with inspection
+  on (it can fall below a multi-gig line). Print only the settings fields you need. Why: dumping the settings
+  printed a security-service key into the session.
 
 ## Closing exposure
 

@@ -33,8 +33,14 @@ static func image(cable: String?, parked: String?, charging: String?) -> String 
   as still charging.
 - **Same rule everywhere.** The TV first showed the driving shot every time. Put a comment on each copy naming the
   others.
-- **Different heights.** The rear view is taller; give its box more height (the phone needed 70 px more) instead of
-  letting `contain` shrink the car. On the Mac, keep each render's aspect to place things relative to the car.
+- **One canvas for every state version.** Crop parked, driving and plugged-in pictures (and any day/night versions)
+  to the same canvas size and position, so switching moves only the part that changed. Why: versions cropped to
+  different frames made the car jump when the cable went in. (The earlier fix, giving the taller rear view a taller
+  box, is no longer needed once the canvases match.)
+- **Anchors belong to the image they were measured on.** Keep each screen's label and callout anchors next to the
+  picture they were measured against, and when a picture changes, re-measure every screen that pins labels to it.
+  Search for every anchor table, not just the one you remember. Why: after a new house photo the Home screen labels
+  were updated, but the Energy screen kept its own anchors for the old photo, and its line pointed at nothing.
 - **Switch live.** Key the image view by its path (SwiftUI `.id(path)` + `.transition(.opacity)`), so a new state
   loads the new picture and fades it in rather than keeping the old one.
 - **Fallback.** If the image fails to load, show an icon (`car-electric-outline`), not an empty box.

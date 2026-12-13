@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-13
+
+- Lessons learned baked in: the full build history (about 3,000 owner messages over six weeks) was mined for
+  everything that went wrong or was corrected, giving 355 lessons. After merging duplicates and dropping trivia, about
+  330 rules went into the skills, each with the failure behind it. Where a later fix contradicted earlier advice, the
+  later one won.
+- `templates/CLAUDE.md` grew a full "How to work" section: answering questions before building, scope, facts and
+  causes, working with people at a device, and more.
+- New references: `ha-backend` automations, alerts and timeline, devices and integrations; `expo-phone-tablet` dev
+  loop and UI behavior; `cameras-protect` setup and health; `apple-swift-shared` 3D floor plan and visual assets.
+- `verify-on-device`: safe faking of states, testing unwatched behavior, not driving a device someone is using.
+- `start-here`: MCP timeouts vs. Home Assistant being down; restarts drop the MCP session.
+
 ## 0.2.0 — 2026-12-13
 
 - New `start-here` skill: connect Claude Code with ha-mcp (home-network address, dedicated local-only account,

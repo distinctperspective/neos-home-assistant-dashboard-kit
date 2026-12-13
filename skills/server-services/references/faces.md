@@ -16,7 +16,7 @@ model Immich uses, so Immich's stored embeddings compare directly if you ever re
   `No video`.
 - Use the High channel (1600x1200 on a doorbell). It needs a good link: at -75 dBm / 6.5 Mbps the doorbell refused
   RTSP on High; moved to an AP at -64 dBm it worked. **If checks come back "No video", look at the camera's Wi-Fi
-  first.**
+  first** (what to read and aim for: `cameras-protect` skill, `references/setup-and-health.md`).
 
 ### Clock gotcha
 
@@ -40,7 +40,7 @@ three days. Symptom: `"frames": 0` with a large negative `lag_s` in the check lo
 | Face counted at all | det score >= 0.6, width >= 40 px | |
 | "Unknown" (a stranger) | 2+ clear faces: det >= 0.75, width >= 50 px | one blurry red blob (a tail light at night) became "someone we don't know" |
 | Stop | 1 s after any person is settled by 2 agreeing frames | 3 s made the welcome and unlock slow; stopping at the first settled person missed a second person leaving with them |
-| Auto-unlock | 2+ frames at 0.60+ (in HA) | see below |
+| Auto-unlock | 2-4 frames at 0.60+, or 5+ at 0.55+ (in HA) | see below |
 
 Hold the model behind a lock; one model, many threads. Count live checks running; batch training waits while any is.
 
@@ -85,8 +85,21 @@ The service samples 2 frames per second of each clip:
 - Known faces aren't reloaded during a run, so a run can't feed on its own guesses.
 - Stop adding `auto` faces for a person at **400**. A set that hit the cap was polluted with other people and got
   that person named for strangers; audit `auto` sets on `/faces` after every big run.
+- **When one person keeps collecting weak matches, prune before touching thresholds.** Compare their `label` and
+  `auto` counts and remove the least typical faces on `/faces`. Why: a person with 333 `auto` faces and 14 named ones
+  collected other people's 0.50 matches; a threshold change would have hurt everyone else.
 
 First run over 30 days was 809 clips. `--count` reports how many events there are without sending anything.
+
+## When HA asks for a check
+
+- **On doorbell motion as well as person detections and rings.** Why: Protect logged a test walk-up only as motion,
+  never as a person, so the check never ran; a replay of the clip showed it would have named the person.
+- **Update the "who's there" sensor only when a face was seen.** The event carries the trigger, so motion-started
+  checks with no face are ignored (see `architecture.md`). Why: otherwise passing cars overwrite it.
+- **Skip the face check while the door is already unlocked.** Gate the "who's there / auto-unlock" automation on the
+  lock being locked; while it's unlocked, send the plain person alert at once. Why: after an auto-unlock the doorbell
+  kept showing WELCOME and the alert kept waiting for face results that could no longer change anything.
 
 ## Privacy and alerts (HA side)
 
@@ -97,15 +110,26 @@ First run over 30 days was 809 clips. `--count` reports how many events there ar
 - The driveway alert skips a "person, no clear face" alert for 10 minutes after someone was recognized there: it was
   almost always them still outside (four alerts in 12 minutes).
 - The person alert waits up to 12 s for the face result so it can name people instead of "Someone".
-- The doorbell's screen can show `WELCOME <NAME>` or `UNKNOWN VISITOR`.
+- The doorbell's screen can show `WELCOME <NAME>` or `UNKNOWN VISITOR`. Show the welcome only when the unlock
+  conditions pass, using the same template as the unlock step, so the screen and the lock can't disagree. Why: an
+  evening arrival was greeted by name but not let in, and the person assumed the lock was broken.
 - Face data, review pages and unknown faces never leave the server. Don't name household members in code comments
   that go to a shared repo.
 
 ## Auto-unlock (HA side)
 
-All of: a face matched in 2+ frames at 0.60+, that person's `input_boolean.auto_unlock_<person>` is on (off by
-default, set by the owner), and their phone's location has them home. Then unlock and relock after 2 minutes. A
-printed photo passes the face check; the phone check is the safety. Never drop a condition without the owner's say.
+All of: a face match strong enough for the number of agreeing frames, that person's
+`input_boolean.auto_unlock_<person>` is on (off by default, set by the owner), and their phone's location has them
+home. Then unlock and relock after 2 minutes. A printed photo passes the face check; the phone check is the safety.
+Never drop a condition without the owner's say.
+
+| Agreeing frames | Minimum score |
+| --- | --- |
+| 2-4 | 0.60 |
+| 5 or more | 0.55 |
+
+Why: an evening arrival matched 7 of 7 frames at 0.564 and didn't unlock under a flat 0.60. Many frames agreeing in
+poor light is stronger evidence than one bright frame.
 
 ## Checking accuracy
 

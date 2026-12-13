@@ -38,14 +38,16 @@ the relay's address.
 4. **Return raw facts, decide status in HA.** The health relay returns numbers; an HA-side script turns them into
    Healthy / Warning / Problem / Offline with thresholds it publishes as attributes. Every front end then colors the
    same bar the same way.
-5. **Secrets live in one `secrets.env` on the server, chmod 600, never in git, never printed.** The compose file
-   reads it with `env_file`; HA keeps its copy of a shared token in `secrets.yaml`. A token pasted into a log or a
-   doc has to be rotated on both sides.
+5. **Secrets live in one `secrets.env` on the server, chmod 600, never in git, never printed, never in an HA entity
+   attribute.** The compose file reads it with `env_file`; HA keeps its copy of a shared token in `secrets.yaml`. A
+   token pasted into a log or a doc has to be rotated on both sides, and a review found the talk relay's login in a
+   sensor's attributes, where every HA user and the recorder could read it.
 6. **Redeploy the app after editing `secrets.env`.** A container restart keeps the old environment, so a new key
    looked "not working" until the app was redeployed.
 7. **A face alone never unlocks a door.** Auto-unlock needs a strong match in 2+ frames, a per-person switch that is
    off by default, and that person's phone placing them home; it relocks after 2 minutes. A printed photo passes the
-   face check; the phone check is what makes it safe. Never weaken this without the owner saying so.
+   face check; the phone check is what makes it safe. Never weaken this without the owner saying so. Greet a person by
+   name on the doorbell only when the same unlock conditions pass: a greeting with no unlock read as "broken".
 8. **Check the service's logs before explaining a failure.** Each check logs one JSON line (`check {...}`,
    `packages {...}` with the `ai` field). A wrong name, a "No video" or a false package each had a different cause,
    and the guesses were wrong.

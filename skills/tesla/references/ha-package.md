@@ -123,7 +123,77 @@ actions:
           entity_id: device_tracker.car_location
 ```
 
-A reload resets `last_changed`, so this reloads at most every 20 minutes on its own.
+A reload resets `last_changed`, so this reloads at most every 20 minutes on its own. This is for an unreachable
+cloud (tracker `unavailable`), not a sleeping car: reloading while the car sleeps changes nothing and costs API calls.
+
+## Automation: wake after an HA restart
+
+```yaml
+alias: Car wake after restart
+description: >-
+  After every HA restart the car's entities stayed unknown until it next woke, and the apps showed it offline.
+  Reloading the integration while it slept changed nothing and cost API calls; one wake fixed it.
+mode: single
+triggers:
+  - trigger: homeassistant
+    event: start
+actions:
+  - delay: "00:03:00"
+  - condition: template
+    value_template: "{{ states('sensor.car_battery_level') in ['unknown', 'unavailable'] }}"
+  - action: button.press
+    target:
+      entity_id: button.car_wake
+  - delay: "00:00:30"
+  - action: homeassistant.update_entity
+    target:
+      entity_id: sensor.car_battery_level
+```
+
+Once per start, never on a timer. Don't add hourly reloads "to keep it fresh".
+
+## Automation: charging alerts
+
+Two rules, both learned from double or false alerts:
+
+- **"N minutes left" fires once per charge.** Guard it with "already sent since this charge began", not with the
+  estimate's value. The estimate can pass zero before the car's next 5-minute refresh and then jump back, which
+  re-armed the alert and sent "10 minutes left" twice in one charge.
+- **"Charging started" waits about a minute.** A quick plug and unplug then sends nothing, and the car has time to
+  report its numbers.
+
+```yaml
+# The "sent since this charge began" guard: this automation's last run is older than the charge's start.
+conditions:
+  - condition: state
+    entity_id: sensor.car_charge_state
+    state: charging
+  - condition: template
+    value_template: >-
+      {{ this.attributes.last_triggered is none
+         or this.attributes.last_triggered < states.sensor.car_charge_state.last_changed }}
+```
+
+For "started", trigger on `sensor.car_charge_state` to `charging` with `for: "00:01:00"`.
+
+## Automation: open the garage on arrival
+
+Open only when all of these hold:
+
+| Condition | Why |
+|---|---|
+| The driveway camera saw a vehicle or motion in the last minute | the car is actually there, not passing |
+| The driver's phone was on the car's Bluetooth in the last ~6 min | they're in the car, not walking home |
+| Their last phone fix is under 3 min old and within ~0.3 mi of home | fresh and close, without waiting for HA's "home" |
+| They had been away more than 3 min | it never opens while they back out |
+| The door is closed and a per-person switch is on | off by default; the owner opts each person in |
+
+- **Don't require HA to have marked them home.** Why: the first version did; the phone went quiet for 4 minutes while
+  switching from cellular to home Wi-Fi about 330 m out, and the door stayed shut. With the near-home fix rule it
+  opened about 14 s after the car reached the driveway.
+- **Don't use the car's cloud location.** It is polled about every 5 minutes, far too slow for a driveway.
+- The phone app reports the audio route (car Bluetooth or not) and refreshes it every minute while connected. That's
+  one of the few things only the device knows; HA does the deciding.
 
 ## Garage camera check (optional)
 

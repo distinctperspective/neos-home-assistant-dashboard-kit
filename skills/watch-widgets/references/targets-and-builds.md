@@ -101,3 +101,14 @@ xcrun devicectl device install app --device <iphone id> ios/build/device/Build/P
 
 `xcrun devicectl list devices` gives the device id; keep it in `config.yaml`. Installing the iPhone app also delivers
 the embedded watch app to a paired watch.
+
+## Before the first watch build
+
+- Install the watchOS platform from Xcode's first-launch screen (or Settings → Components) before building the watch
+  target. Why: Xcode's first launch blocked Settings until its platforms were installed, and the watch build can't
+  start without the watchOS SDK. The full checklist is in the `start-here` skill (`references/prerequisites.md`).
+- Check free disk space before connecting a new device or doing a full native build. Connecting an iPhone or watch
+  copies gigabytes of debug symbols, and simulator builds plus DerivedData add more. Why: the symbol copy on top of a
+  night of builds filled the disk, and no shell command could even start. Clear this project's own build folders and
+  DerivedData first; what else is safe to clear is in the `apple-swift-shared` skill
+  (`references/build-and-install.md`, "The build machine").

@@ -24,17 +24,19 @@ How a trip is cut, and the numbers that worked:
 
 - **Split on "driver got out".** A `user_present` "off" reading between two moves splits them however short the
   stop. Without one, `GAP` splits, unless the car stayed online and kept reporting someone in it the whole time
-  (waiting in the car is one trip), up to `MAX_SIT`.
+  (waiting in the car is one trip), up to `MAX_SIT`. Trust a "present" reading only while `binary_sensor.car_status`
+  is online. Why: a stale "present" from a sleeping car merged two drives into one.
 - **Energy:** rated range dropped × kWh per rated mile. Measure that factor from the car's own charges (energy added
   ÷ range gained; 0.24 in the source setup) and keep it in the store for when the recorder has no
   charge. `null` when range didn't drop.
 - **Cost:** kWh × what charging cost per kWh over the last 60 days (home rate plus what Tesla billed at
   Superchargers), or the home rate when there was no charging. Runs a little low: it leaves out charging losses.
-- **Speed:** `avg_mph` = miles ÷ time. `max_mph` = the fastest reading, which is to the nearest poll; the true top
-  speed can be higher.
+- **Speed:** `avg_mph` = miles ÷ time. For `max_mph`, take two odometer readings about 10 s apart on each poll while
+  driving and use the change between them. Why: from five-minute readings alone a 63 mph trip showed a top speed of
+  37 mph.
 - **Places:** name each end by the HA zone it's in (or near), nearest wins. Re-name all saved trips on every run, so
   a new zone names old trips too. Outside zones leave the name empty and let the app geocode it (HA has no
-  geocoder).
+  geocoder); the rules for that are below.
 - **Grade:** score = EPA combined Wh/mi for your model ÷ trip Wh/mi, as a percent (look the rating up on
   fueleconomy.gov). Green/yellow/red cutoffs in Wh/mi live in two `input_number` helpers (start at 300 and 340), so
   the family can move them from the app and the whole log re-grades on the next run. A 279 Wh/mi drive graded yellow
@@ -45,6 +47,18 @@ How a trip is cut, and the numbers that worked:
   80 trips) in one sensor and routes as encoded polylines (precision 5, about 110 bytes each) in another.
 - **Efficiency unit.** One `input_select` (`Wh/mi` / `mi/kWh`) for the whole house; a tap on any efficiency figure in
   any app flips it, and every app follows. Mixed units across screens were confusing.
+
+## Naming and drawing trips in the app
+
+Zones and places the household saved in HA always win over anything looked up.
+
+- **Name a stop by the nearest point of interest that has a category,** within about 100 m. Use uncategorized
+  listings only as a fallback. Why: a gas station stop was named after an uncategorized listing 27 m away.
+- **Never geocode placeholder labels** ("Other", "Unknown"). When geocoding a name, reject results outside the region
+  the name states, and cache good results with a size cap. Why: "Other" was geocoded to a shop in another state.
+- **Draw the route from directions, not by joining fixes.** Ask for directions for the whole trip, pick the
+  alternative closest to the recorded fixes, and add a fix as a waypoint only if it's more than about 350 m off that
+  route. Why: forcing a reading just off the highway in as a waypoint drew a loop.
 
 ## Mileage and cost per mile
 
@@ -58,6 +72,16 @@ minutes past the hour), at start and on template reload, then adds up days, Mond
   that's the real cost.
 - If the recorder can't answer (at startup), keep the last values (`this.attributes`) instead of
   publishing empty ones.
+
+### Home charging from before HA
+
+The Wall Connector keeps a lifetime energy counter. Subtract what HA has recorded to get home charging from before HA
+was set up.
+
+- Convert wall energy to battery energy with a ratio measured from your own overlapping data (wall kWh vs the car's
+  energy added for the same charges). Why: an assumed 11% loss was wrong; the car's own data showed about 20%.
+- Price it at HA's home rate, not the car app's. Why: the car app priced home charging at a rate the owner knew was
+  wrong.
 
 ## Supercharger sessions (the one place to call the Fleet API directly)
 
