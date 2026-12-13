@@ -1,0 +1,7 @@
+{
+  "name": "home-assistant-apps-kit",
+  "owner": { "name": "distinctperspective" },
+  "plugins": [
+    { "name": "home-assistant-apps", "source": "./", "description": "Home Assistant custom front ends for iOS, Android, macOS and Apple TV." }
+  ]
+}

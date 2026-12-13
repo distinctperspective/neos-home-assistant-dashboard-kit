@@ -1,0 +1,29 @@
+# Your house, for the skills in this kit. Copy to config.local.yaml (git-ignored) and fill in your own values.
+# The skills read entity ids from here instead of hard-coding them. Never commit tokens or passwords.
+
+home_assistant:
+  local_url: http://homeassistant.local:8123   # the address on your home network
+  remote_url: https://<your-id>.ui.nabu.casa    # optional fallback away from home
+  ssh: root@homeassistant.local                 # the Advanced SSH & Web Terminal add-on (scrub-ok: generic)
+
+people:
+  - person: person.alex
+    push_helper: input_text.home_push_alex
+
+entities:
+  front_door_lock: lock.front_door
+  garage_doors: [cover.garage_door_1, cover.garage_door_2]
+  thermostat: climate.thermostat
+  house_mode: input_select.house_mode           # Day / Night / Sleep
+  weather: weather.home
+  cameras:
+    - { id: camera.doorbell, name: Doorbell }
+    - { id: camera.driveway, name: Driveway }
+
+relay:                                          # go2rtc, if you use one for low-latency HLS
+  url: http://nas.local:1984
+  user: viewer                                  # password lives in the app's git-ignored secrets file
+
+apple:
+  team_id: ABCDE12345
+  tv_device_id: <devicectl device id>           # `xcrun devicectl list devices`

@@ -1,0 +1,5 @@
+{
+  "name": "home-assistant-apps",
+  "version": "0.1.0",
+  "description": "Skills for building your own Home Assistant front ends on Apple and Android: an Expo phone/tablet app, a native macOS menu-bar app, an Apple TV app, watch and widgets, plus the Home Assistant packages, cameras, Tesla and home-server services behind them. Lessons learned the hard way, with the failure behind each rule."
+}

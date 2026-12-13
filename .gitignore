@@ -1,0 +1,4 @@
+.DS_Store
+*.local.*
+config.local.yaml
+.scrub-denylist

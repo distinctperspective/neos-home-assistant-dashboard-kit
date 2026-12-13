@@ -1,0 +1,218 @@
+# Car package: a Tesla (Tesla Fleet or Teslemetry integration) plus a Tesla Wall Connector, for every front end.
+# Copy to /config/packages/car.yaml. Rename the ids to yours (see references/entities.md). The VIN is looked up from
+# HA's device registry, never written here.
+#
+# Why these exist: the car reports through Tesla's cloud only while it's awake, a minute or more after the Wall
+# Connector (local, polled every few seconds) already knows. Each sensor below takes the fastest source that is sure,
+# and falls back to the car. States stay in the car's own vocabulary (charging, starting, stopped, complete,
+# disconnected, no_power) so the apps' wording doesn't change.
+#
+# After editing: config check, then template.reload. The shell_command at the bottom needs a restart the first time.
+
+template:
+  # Is a car in the garage bay? Your camera check (an automation calling a rest_command every few minutes and after a
+  # garage door moves) fires `car_garage_check` with {present: true|false, score: <0..1>}.
+  - triggers:
+      - trigger: event
+        event_type: car_garage_check
+    binary_sensor:
+      - name: "Car in garage"
+        unique_id: car_in_garage
+        device_class: occupancy
+        icon: mdi:car-electric
+        state: "{{ trigger.event.data.present }}"
+        attributes:
+          score: "{{ trigger.event.data.score }}"
+          at: "{{ now().isoformat() }}"
+
+  # Driving or parked, and since when. The cloud reports only while the car is awake; while it drives the odometer
+  # rises every poll (a few minutes apart), so a rise in the last 12 minutes means driving. moved_at (the last rise)
+  # lives in this sensor's own attributes so a restart doesn't reset "parked since" (the odometer's last_changed would).
+  - triggers:
+      - trigger: state
+        entity_id: sensor.car_odometer
+        id: odo
+      - trigger: homeassistant
+        event: start
+        id: start
+      - trigger: time_pattern
+        minutes: /2
+        id: tick
+    actions:
+      - variables:
+          rose: >-
+            {{ trigger.id == 'odo' and trigger.from_state is not none and trigger.to_state is not none
+               and trigger.from_state.state | is_number and trigger.to_state.state | is_number
+               and trigger.to_state.state | float > trigger.from_state.state | float }}
+          prev: >-
+            {% set m = this.attributes.moved_at if this is defined and this.attributes is defined else none %}
+            {% if m %}{{ m }}{% elif states.sensor.car_odometer is not none %}{{ states.sensor.car_odometer.last_changed.isoformat() }}{% endif %}
+          moved_at: "{{ now().isoformat() if rose else prev }}"
+          driving: "{{ moved_at != '' and as_datetime(moved_at) is not none and (now() - as_datetime(moved_at)).total_seconds() < 720 }}"
+          drive_start: >-
+            {% if not driving %}{% elif this is defined and this.state == 'driving' and this.attributes.since %}{{ this.attributes.since }}
+            {%- else %}{{ now().isoformat() }}{% endif %}
+    sensor:
+      - name: "Car parked"
+        unique_id: car_parked
+        icon: mdi:car-electric
+        state: "{{ 'driving' if driving else 'parked' }}"
+        attributes:
+          since: "{{ drive_start if driving else moved_at }}"
+          moved_at: "{{ moved_at }}"
+
+  # Is the car home, from every source HA has, so an internet drop doesn't send it "away". In order:
+  #   1. Tesla says home                                   -> home
+  #   2. the Wall Connector has this car plugged in        -> home (local)
+  #   3. Tesla says away (not_home or another zone)        -> away, unless Wi-Fi or the camera saw the car home AFTER
+  #      the odometer last rose (a car that slept right after arriving kept a stale "away" fix from 600 m out all night)
+  #   4. on the home Wi-Fi                                 -> home (off Wi-Fi proves nothing: it drops Wi-Fi asleep)
+  #   5. the garage camera's answer
+  #   6. the last answer
+  # moved_at comes from sensor.car_parked because a reload resets the tracker's last_changed.
+  - triggers:
+      - trigger: state
+        entity_id:
+          - device_tracker.car_location
+          - device_tracker.car_wifi
+          - binary_sensor.wall_connector_vehicle_connected
+          - sensor.wall_connector_vehicle
+          - binary_sensor.car_in_garage
+          - sensor.car_parked
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: /5
+    binary_sensor:
+      - name: "Car home"
+        unique_id: car_home
+        device_class: presence
+        icon: mdi:car-electric
+        state: >-
+          {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+          {% set vin = (ids | first)[1] if ids else '' %}
+          {% set loc = states('device_tracker.car_location') %}
+          {% set plug = is_state('binary_sensor.wall_connector_vehicle_connected', 'on')
+                        and states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable'] %}
+          {% set cam = states('binary_sensor.car_in_garage') %}
+          {% set moved = as_timestamp(state_attr('sensor.car_parked', 'moved_at'), 0) %}
+          {% set seen_home = moved > 0 and (
+               (is_state('device_tracker.car_wifi', 'home') and as_timestamp(states.device_tracker.car_wifi.last_changed) > moved)
+               or (cam == 'on' and as_timestamp(states.binary_sensor.car_in_garage.last_changed) > moved)) %}
+          {% if loc == 'home' or plug %}true
+          {% elif loc not in ['unknown', 'unavailable'] %}{{ seen_home }}
+          {% elif is_state('device_tracker.car_wifi', 'home') %}true
+          {% elif cam in ['on', 'off'] %}{{ cam == 'on' }}
+          {% else %}{{ this.state == 'on' }}{% endif %}
+        attributes:
+          source: >-
+            {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+            {% set vin = (ids | first)[1] if ids else '' %}
+            {% set loc = states('device_tracker.car_location') %}
+            {% set plug = is_state('binary_sensor.wall_connector_vehicle_connected', 'on')
+                          and states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable'] %}
+            {% set moved = as_timestamp(state_attr('sensor.car_parked', 'moved_at'), 0) %}
+            {% set wifi_seen = moved > 0 and is_state('device_tracker.car_wifi', 'home') and as_timestamp(states.device_tracker.car_wifi.last_changed) > moved %}
+            {% set cam_seen = moved > 0 and is_state('binary_sensor.car_in_garage', 'on') and as_timestamp(states.binary_sensor.car_in_garage.last_changed) > moved %}
+            {% if loc == 'home' %}tesla{% elif plug %}charger
+            {%- elif loc not in ['unknown', 'unavailable'] %}{{ 'wifi' if wifi_seen else 'garage_camera' if cam_seen else 'tesla' }}
+            {%- elif is_state('device_tracker.car_wifi', 'home') %}wifi
+            {%- elif states('binary_sensor.car_in_garage') in ['on', 'off'] %}garage_camera{% else %}last_known{% endif %}
+
+  # Cable plugged in: at home the Wall Connector says at once (this car on it, or nothing on it); otherwise the car's
+  # own sensor, which only changes once the car is awake (it said "cable in" for 4 minutes after an unplug).
+  - binary_sensor:
+      - name: "Car plugged"
+        unique_id: car_plugged
+        device_class: plug
+        state: >-
+          {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+          {% set vin = (ids | first)[1] if ids else '' %}
+          {% set wc = states('binary_sensor.wall_connector_vehicle_connected') %}
+          {% if is_state('binary_sensor.car_home', 'on') and wc == 'off' %}
+            false
+          {% elif is_state('binary_sensor.car_home', 'on') and wc == 'on'
+                  and states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable'] %}
+            true
+          {% else %}
+            {{ is_state('binary_sensor.car_charge_cable', 'on') }}
+          {% endif %}
+
+  - sensor:
+      # Charging state:
+      #   Wall Connector charging this car                  -> charging
+      #   this car on it, not charging, car says unplugged  -> stopped (plugged in; the car hasn't woken yet)
+      #   home, nothing on the charger, car says plugged    -> disconnected (the car's report is stale)
+      #   otherwise (away, or the car knows better)         -> the car's own state
+      - name: "Car charge state"
+        unique_id: car_charge_state
+        icon: mdi:ev-station
+        state: >-
+          {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+          {% set vin = (ids | first)[1] if ids else '' %}
+          {% set on_charger = states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable'] %}
+          {% set car = states('sensor.car_charging') %}
+          {% if on_charger and is_state('sensor.wall_connector_status', 'charging') %}
+            charging
+          {% elif on_charger and is_state('binary_sensor.wall_connector_vehicle_connected', 'on')
+                  and car in ['disconnected', 'unknown', 'unavailable'] %}
+            stopped
+          {% elif is_state('binary_sensor.car_home', 'on')
+                  and is_state('binary_sensor.wall_connector_vehicle_connected', 'off')
+                  and car in ['charging', 'starting', 'stopped', 'complete', 'no_power'] %}
+            disconnected
+          {% else %}
+            {{ car }}
+          {% endif %}
+        attributes:
+          source: >-
+            {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+            {% set vin = (ids | first)[1] if ids else '' %}
+            {{ 'home_charger' if states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable']
+               and is_state('binary_sensor.wall_connector_vehicle_connected', 'on') else 'car' }}
+
+      # kW: at home vehicle current x grid voltage (the Wall Connector's total_power counts a phase a split-phase
+      # service doesn't have: 14.6 kW for a real 11.5); otherwise the car's.
+      - name: "Car charge power"
+        unique_id: car_charge_power
+        icon: mdi:flash
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        state: >-
+          {% set ids = device_attr(device_id('sensor.car_charging'), 'identifiers') | list %}
+          {% set vin = (ids | first)[1] if ids else '' %}
+          {% if states('sensor.wall_connector_vehicle') in [vin, 'unknown', 'unavailable']
+                and is_state('sensor.wall_connector_status', 'charging') %}
+            {{ (states('sensor.wall_connector_vehicle_current') | float(0) * states('sensor.wall_connector_grid_voltage') | float(0) / 1000) | round(1) }}
+          {% else %}
+            {{ states('sensor.car_charger_power') | float(0) | round(1) }}
+          {% endif %}
+
+      # When the charge reaches the limit. The car's own time_to_full_charge was far off right after waking (said
+      # 20 minutes for what took ~50) and only moves when the car revises it, so apps counted down to a stale time.
+      # Instead: range still to add (range x (limit - battery) / battery) at the car's charge rate (mi/hr), from the
+      # car's last report. At or past the limit (topping off), the car's own estimate.
+      - name: "Car full at"
+        unique_id: car_full_at
+        icon: mdi:battery-clock
+        device_class: timestamp
+        state: >-
+          {% set rate = states('sensor.car_charge_rate') | float(0) %}
+          {% set rng = states('sensor.car_battery_range') | float(0) %}
+          {% set b = states('sensor.car_battery_level') | float(0) %}
+          {% set lim = states('number.car_charge_limit') | float(0) %}
+          {% if not is_state('sensor.car_charge_state', 'charging') %}
+            {{ none }}
+          {% elif rate > 0 and b > 0 and lim > b %}
+            {% set base = [states.sensor.car_battery_range.last_updated, states.sensor.car_charge_rate.last_updated,
+                           states.sensor.car_battery_level.last_updated] | max %}
+            {{ (base + timedelta(hours=(rng * (lim - b) / b) / rate)).isoformat() }}
+          {% else %}
+            {{ states('sensor.car_time_to_full_charge') | as_datetime(none) }}
+          {% endif %}
+
+# Starts a waiting software update (scripts/tesla_update.py). HA's update entity only reports. The template is a
+# whitelist: nothing an app sends reaches the shell. Apps call script.car_update_install, not this directly.
+shell_command:
+  car_update: "python3 /config/scripts/tesla_update.py {{ 'install' if action == 'install' else 'check' }}"
