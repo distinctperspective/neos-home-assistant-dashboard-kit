@@ -255,7 +255,8 @@ No MCP? `start-here` has a fallback that collects the same inventory over SSH or
 The skills hold Claude to one design rule: nothing you can see gets built until you have looked at a mockup and
 approved it. Mockups are made in one of two tools:
 
-- **[Google Stitch](https://stitch.google.com)**: best for a new screen or a new look from a blank page. Use it
+- **[Google Stitch](https://stitch.google.com)**: best for a new screen or a new look from a blank page. In my
+  experience it does best at mobile design, Android especially. Use it
   yourself in the browser and hand Claude the design, which is how I used it, or connect it to Claude Code through
   its MCP server ([setup](https://stitch.google.com/docs/mcp/setup)) so Claude can drive it.
 - **Claude Code artifacts**: a private page Claude publishes for you, drawn with your app's real colors and

@@ -64,7 +64,8 @@ How to use it here:
 4. Edit only the option the owner picks.
 
 In the project this kit came from, Stitch was used in the browser, not through MCP. So Stitch itself is tried here;
-the MCP workflow above is the documented one, not a tested one.
+the MCP workflow above is the documented one, not a tested one. The owner's experience: Stitch did noticeably
+better at mobile screens, Android ones in particular, than at the other surfaces.
 
 ### Using Stitch in the browser, without MCP
 
@@ -113,6 +114,7 @@ the header"). Anything that adds a screen or a card, moves things around, or int
 ## What Claude does
 
 - Before writing any UI code, asks: is there an approved mockup for this? If not, makes one and stops for the answer.
-- Offers Stitch (through MCP, or the owner's own design from the browser) or an artifact, with a recommendation: an artifact when the app already exists, Stitch for a new
+- Offers Stitch (through MCP, or the owner's own design from the browser) or an artifact, with a recommendation
+  (lean to Stitch for a phone screen, Android especially, where it did best here): an artifact when the app already exists, Stitch for a new
   look.
 - Says plainly when it skipped the mockup under the exception above, and why.
