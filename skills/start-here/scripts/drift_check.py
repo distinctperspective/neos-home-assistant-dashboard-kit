@@ -52,6 +52,9 @@ def scan(root):
                     continue
                 if m.group(2) in SYMBOL_STYLES:
                     continue
+                # A prefix test ("starts with camera.driveway") matches today's ids by design; it isn't a stale id.
+                if any(w in line for w in ("startsWith(", "hasPrefix(", "startswith(", "prefix")):
+                    continue
                 found[f"{m.group(1)}.{m.group(2)}"].add(os.path.relpath(path, root))
     return found
 
