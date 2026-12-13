@@ -20,4 +20,15 @@ Rules, each from a real miss:
   header and subtitle of every screenshot before publishing.
 - **Widgets and the watch fetch states themselves**: demo mode in the app doesn't reach them. Only capture their
   screens if they show nothing identifying.
+- **Every map is a location, whatever its label says.** A trip thumbnail's caption read "321 17th St → Home" (geocoded
+  from the moved coordinates) while the map under it drew the real route through the real neighborhood, because that
+  trip log kept its route under a different attribute than the one demo mode moved. Find every sensor that carries
+  coordinates or encoded routes (family trips, the car's trip log, charging stops, place history) and move them all;
+  then look at every map in every screenshot at full size. Two such screenshots were pushed before this was caught.
+- **Names hide outside people and places:** internet providers and the speed-test server's city (regional), network
+  client names ("<Name>'s <Employer> MacBook Pro", "Mom's TV"), rooms named after family members, the gateway's
+  address, the car's nickname, the app's own name. Demo mode has to cover each, or those screens stay out.
+- **Audit screenshots with OCR, then by eye, before they are committed** (`scripts/scrub-check.sh` reads image text on
+  macOS). Publishing first and auditing after meant rewriting history, and the host still keeps the removed commit
+  reachable by its id until support purges it or the repository is recreated.
 - Turn demo mode off on every device afterwards and confirm the real screen is back.

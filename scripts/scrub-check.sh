@@ -23,6 +23,20 @@ check "Tesla VIN" '\b[5LX7][A-HJ-NPR-Z0-9]{16}\b'
 check "MAC address" '\b([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b'
 check "UUID (device / project id)" '\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b'
 check "Nabu Casa / DuckDNS address" '[a-z0-9]{20,}\.ui\.nabu\.casa|\.duckdns\.org'
+# Images: read their text (macOS Vision) and check it like any other file. A screenshot leaked provider names, device
+# names, a room named after a child and a gateway address that no text check could see.
+images=$(git ls-files -co --exclude-standard | grep -i -E '\.(png|jpe?g|webp|gif)$' || true)
+if [ -n "$images" ]; then
+  if command -v swift >/dev/null 2>&1 && [ "$(uname)" = "Darwin" ]; then
+    ocr=$(mktemp -t scrub-ocr); echo "$images" | tr '\n' '\0' | xargs -0 swift scripts/ocr-images.swift > "$ocr" 2>/dev/null
+    files="$files
+$ocr"
+    echo "(read the text in $(echo "$images" | grep -c .) image(s); lines below from $(basename "$ocr") are image text)"
+    echo "! images also need a look by eye: OCR can't tell whether a MAP shows a real neighborhood"
+  else
+    echo "✗ $(echo "$images" | grep -c .) image(s) can't be checked here (needs macOS + swift). Check them on a Mac before committing."; fail=1
+  fi
+fi
 if [ -f .scrub-denylist ]; then
   while IFS= read -r w; do
     [ -z "$w" ] && continue; case "$w" in \#*) continue;; esac
