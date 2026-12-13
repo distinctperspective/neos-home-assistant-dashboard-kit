@@ -14,7 +14,7 @@ surface. The same disagreement costs a minute in a mockup.
 | --- | --- | --- |
 | What it is | Google's design tool (`https://stitch.google.com`), driven from Claude Code through its MCP server | A private web page Claude writes and publishes for you to open on any device |
 | Best for | A new screen or a new look from a blank page; several directions quickly | Extending an app that exists: mockups drawn with the app's real colors, type and components; options side by side |
-| Needs | A Google account, a Stitch API key (or OAuth), the MCP server connected | Nothing extra |
+| Needs | A Google account. For Claude to drive it: a Stitch API key (or OAuth) and the MCP server connected. Or use it yourself in the browser | Nothing extra |
 | Where the design goes | To Google's service | Stays in your Claude account, private by default |
 
 Pick one per feature and say which. Don't mock up in the app's own code "to save time": that is building first.
@@ -63,8 +63,14 @@ How to use it here:
 3. Ask for variants when the look is open, fetch the screens, look at them, and show the owner.
 4. Edit only the option the owner picks.
 
-Stitch was not used in the project this kit came from (its mockups were artifacts), so treat the workflow above as
-the documented one, not a tested one.
+In the project this kit came from, Stitch was used in the browser, not through MCP. So Stitch itself is tried here;
+the MCP workflow above is the documented one, not a tested one.
+
+### Using Stitch in the browser, without MCP
+
+This works too, and needs no setup: design the screen yourself at `https://stitch.google.com`, then give Claude the
+result as a screenshot or an export and say which option you picked. That counts as the approved mockup. Claude
+builds from it and keeps it in the project like any other.
 
 ### Using an artifact
 
@@ -107,6 +113,6 @@ the header"). Anything that adds a screen or a card, moves things around, or int
 ## What Claude does
 
 - Before writing any UI code, asks: is there an approved mockup for this? If not, makes one and stops for the answer.
-- Offers Stitch or an artifact, with a recommendation: an artifact when the app already exists, Stitch for a new
+- Offers Stitch (through MCP, or the owner's own design from the browser) or an artifact, with a recommendation: an artifact when the app already exists, Stitch for a new
   look.
 - Says plainly when it skipped the mockup under the exception above, and why.

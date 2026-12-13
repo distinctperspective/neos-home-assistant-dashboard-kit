@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2 — 2026-12-13
+
+- Corrected: Stitch was used in the source project, in the browser. Only its MCP connection is untested. Using
+  Stitch in the browser and handing Claude the design is now a documented third route.
+
 ## 0.8.1 — 2026-12-13
 
 - Stitch setup now follows Google's own setup page: API key or OAuth, the exact Claude Code command, the MCP tools,

@@ -255,10 +255,11 @@ No MCP? `start-here` has a fallback that collects the same inventory over SSH or
 The skills hold Claude to one design rule: nothing you can see gets built until you have looked at a mockup and
 approved it. Mockups are made in one of two tools:
 
-- **[Google Stitch](https://stitch.google.com)**, connected to Claude Code through its MCP server
-  ([setup](https://stitch.google.com/docs/mcp/setup)): best for a new screen or a new look from a blank page.
+- **[Google Stitch](https://stitch.google.com)**: best for a new screen or a new look from a blank page. Use it
+  yourself in the browser and hand Claude the design, which is how I used it, or connect it to Claude Code through
+  its MCP server ([setup](https://stitch.google.com/docs/mcp/setup)) so Claude can drive it.
 - **Claude Code artifacts**: a private page Claude publishes for you, drawn with your app's real colors and
-  components. Nothing to set up, and what my own mockups were made with.
+  components. Nothing to set up.
 
 It saves the most expensive loop in this kind of project: building a screen, installing it on five devices, and
 then finding out it wasn't what you pictured.
