@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2026-12-13
+
+- The photo warning now names what has a live-face check and what doesn't: UniFi Access Face Unlock (Secure or Most
+  Secure) does; UniFi Protect's camera face recognition has none documented.
+
 ## 0.6.0 — 2026-12-13
 
 - New skill `garage-auto-open`: the ways to detect an arrival compared, the four-signal combination that worked, the

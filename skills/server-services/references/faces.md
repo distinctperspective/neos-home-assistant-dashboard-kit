@@ -5,8 +5,8 @@ model Immich uses, so Immich's stored embeddings compare directly if you ever re
 
 > **A photo can fool this.** The model matches 2D pictures and has no live-face check: a printed photo or a phone screen
 > showing an enrolled person matches like the real person. Fine for naming people in alerts. For a lock, require a
-> second fact a photo can't supply (their phone at home) or a camera that does its own live-face check, confirmed and
-> tested for your model. Setup, in order, with the warnings: `face-unlock-setup.md`.
+> second fact a photo can't supply (their phone at home) or a door reader that does its own live-face check (UniFi
+> Access Face Unlock at Secure or Most Secure; not UniFi Protect's camera face recognition), tested with a photo. Setup, in order, with the warnings: `face-unlock-setup.md`.
 
 ## Keep the stream open
 

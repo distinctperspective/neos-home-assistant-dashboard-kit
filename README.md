@@ -256,8 +256,9 @@ skills say "check this" where something came from documentation rather than a wo
 - **Phone charging status** updates when the phone sends a location or the app is open; neither OS wakes an app on
   plug-in.
 - **Face recognition can be fooled by a photo.** The matching has no live-face check. It is fine for naming people in
-  alerts; for a lock it needs a second fact a photo can't supply (the person's phone at home) or a camera that does
-  its own live-face check, which was not confirmed or tested here for any camera.
+  alerts; for a lock it needs a second fact a photo can't supply (the person's phone at home) or a door reader that
+  does its own live-face check. UniFi Access Face Unlock has one at its Secure and Most Secure settings; UniFi
+  Protect's face recognition on cameras has none documented. Neither was tested here: test yours with a photo.
 - **Garage auto-open** was tuned on one driver, one car and one driveway. The distances and time windows are that
   house's; measure your own.
 - **Low-latency cameras** need a relay; Home Assistant's own stream runs about 10 seconds behind.

@@ -11,9 +11,12 @@ service talk) and the `ha-backend` skill's `locks-and-presence.md` (locks, prese
 > A printed photo, or a phone showing a picture or video of an enrolled person, held up to the camera matches like the
 > real person. It is only safe to drive a lock when either:
 >
-> - the camera or reader at the door does its own live-face check (depth or infrared, as some AI cameras and door
->   readers do). Confirm that for your exact model and firmware in the maker's documentation, then test it yourself
->   with a photo. It was not confirmed or tested here, for UniFi AI cameras or any other; or
+> - the device at the door does its own live-face check. With Ubiquiti that means **UniFi Access Face Unlock** (the
+>   Intercom, Reader Pro and G6 Entry door readers), which has anti-spoofing: set it to Secure or Most Secure, the two
+>   levels Ubiquiti says protect against photos, videos and masks. **UniFi Protect's face recognition on AI cameras
+>   is not that**: it names known and unknown faces for alerts, with no documented live-face check. Access users
+>   have reported photos getting through at lower settings, so test your own reader with a printed photo and a phone
+>   screen. Access is a separate system with its own door hardware and wasn't set up or tested here; or
 > - a second fact a photo can't supply is required every time, as in this guide: the person's own phone has them home.
 >
 > Even then a photo of someone who is already home passes (see below). Used for alerts only, a fooled match is a wrong
