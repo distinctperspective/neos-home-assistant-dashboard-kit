@@ -226,7 +226,6 @@ Google TV / Android TV apps, and HomeKit as the data source.
    /plugin marketplace add distinctperspective/neos-home-assistant-dashboard-kit
    /plugin install neos-home-assistant-dashboard
    ```
-   (Private repository: your GitHub account needs access.)
 3. **Connect Claude Code to Home Assistant with MCP.** Follow
    [`skills/start-here/references/mcp-setup.md`](skills/start-here/references/mcp-setup.md): install HA-MCP, make a
    local-only admin account for it, then
