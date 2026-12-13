@@ -28,13 +28,16 @@ Bill totals spread over their days are only a fallback, and the app labels those
 API ignored its start date and bills gave flat days; the Green Button file matched the utility's monthly numbers to
 the kWh and went back two years.
 
-## Entergy (electric), HACS `ha-entergy` (domain `entergy_mobile`)
+## Electric utility through a HACS integration
 
-- Logs in to the utility's mobile-app backend and reads hourly intervals. No MFA support, no backfill before
+Notes from one utility's integration that logs in to the utility's mobile-app backend; check yours for the same
+traps.
+
+- Reads hourly intervals. No MFA support, no backfill before
   setup. Its "Imported Energy Total" sensor is the Energy dashboard's grid source.
 - **The interval labels are local wall-clock time written with a "Z".** Proved by correlating with EV charging:
-  0.92 read as local, about 0 read as UTC. Read the add-on's stored intervals
-  (`/config/.storage/entergy_mobile_usage_<entry>`) as local time.
+  0.92 read as local, about 0 read as UTC. Read the integration's stored intervals
+  (its file under `/config/.storage/`) as local time.
 - **Hours not read yet come back as 0.** Drop trailing zeros. Readings lag about 4-5 hours.
 - Don't trust the add-on's own latest-hour / latest-day sensors; they use the mislabeled times and the
   placeholder zeros.
@@ -43,9 +46,9 @@ the kWh and went back two years.
 - Use the bill's real rate (month cost / kWh, published in an attribute) for anything priced by kWh, not a rate
   found by web search. Offer the switch; don't change a rate the owner set without asking.
 
-## WaterSmart (water), HACS `watersmart`
+## Water utility portal through a HACS integration
 
-- Imports hourly history as an external statistic (`watersmart:<entry>`, gallons, years back) plus
+- Imports hourly history as an external statistic (`<integration>:<entry>`, gallons, years back) plus
   most-recent-hour and most-recent-day sensors. Readings lag about half a day. Set it as the Energy dashboard's
   water source.
 - Login can be checked with curl from a laptop; a bad password gives a "didn't recognize that email and password
