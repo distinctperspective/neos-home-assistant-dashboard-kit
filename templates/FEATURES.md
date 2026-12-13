@@ -12,6 +12,10 @@ Cells:
 
 A blank cell or a bare `no` is drift too.
 
+**Look:** a feature on several surfaces looks the same on all of them — colours, icons, words, units, order,
+states. Only the layout may change to fit the screen. Note real layout differences under the table so they're
+deliberate, not accidental.
+
 | Feature | Phone | Tablet | Mac | TV | Watch | Widgets |
 |---|---|---|---|---|---|---|
 | Lock / unlock front door (confirmed) | yes | yes | yes | yes | yes | yes |
@@ -23,3 +27,9 @@ A blank cell or a bare `no` is drift too.
 | Places editor | admin | admin | admin | no: TV has no pointer | no: not useful on a wrist | no: editing |
 | Approve new network devices | admin | admin | admin | no: shared screen | no: not useful on a wrist | no: editing |
 | Thermostat set point | yes | yes | yes | todo | yes | yes |
+
+Layout notes (deliberate differences in how a feature is arranged, never in what it shows or how it's coloured):
+
+- Family list — Watch: shows the picked person only. Phone: list in a pull-up sheet over the map. Tablet, Mac, TV: list
+  in a card beside the map.
+- Live cameras — Phone: one column. Tablet, Mac, TV: grid. Same names, same LIVE / NOT LIVE indicators everywhere.

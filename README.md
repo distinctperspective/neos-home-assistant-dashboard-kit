@@ -79,7 +79,10 @@ The kit is opinionated about three things, because they're what kept five apps w
    from a surface only **on purpose** (the TV has no keyboard) or **by role** (admin-only, from HA's user roles), and
    the reason is written in a feature matrix (`templates/FEATURES.md`). Shared code where platforms allow (Mac and
    Apple TV compile the same Swift; phone and tablet are one Expo app), one entity list per codebase, every change
-   rolled to every surface, and a drift check that lists unexplained gaps and stale or out-of-step entity ids.
+   rolled to every surface, and a drift check that lists unexplained gaps and stale or out-of-step entity ids. A
+   feature that's on several surfaces also **looks** the same on all of them: same colours, icons, words, order and
+   states. Only the layout adapts to the screen (stacked on a small phone, a single item on a watch, larger on a TV),
+   checked by comparing screenshots side by side.
 
 And one way of working: **every house is different**, so the kit researches yours and builds with you one confirmed
 step at a time, instead of handing you a fixed app.

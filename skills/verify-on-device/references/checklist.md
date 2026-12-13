@@ -7,6 +7,8 @@ Copy into your notes for each change and tick as you go.
 [ ] Change visible in a screenshot of the real UI (cropped to the change and the full frame)
 [ ] Interaction tested: input confirmed to have landed, result seen
 [ ] Edge states: loading, empty, offline/stale data, error, long names, many items
+[ ] Same feature on every surface, screenshots side by side: same colours, icons, words, order, states (only the
+    layout may differ to fit the screen)
 [ ] The device runs the new build (OTA restarted / installed / reloaded)
 [ ] Data cross-checked in HA (state, attributes, history) where the UI shows HA data
 [ ] Nothing real was pressed (locks, garages, routines) — dialogs only

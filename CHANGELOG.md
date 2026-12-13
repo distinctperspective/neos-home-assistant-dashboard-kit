@@ -7,7 +7,8 @@
   Script fallback (`collect.sh` over SSH or a token, `analyze.py`) tested against a live Home Assistant 2026.12.2.
 - `start-here` also covers: tailoring the build to each house step by step (`tailor-plan.md`), Home Assistant as
   sign-in and role provider (`identity-and-roles.md`), keeping surfaces in step — feature drift as well as code drift,
-  with a feature matrix (`templates/FEATURES.md`) where every gap needs a reason or a role (`drift.md` +
+  with a feature matrix (`templates/FEATURES.md`) where every gap needs a reason or a role, plus look drift (same
+  feature, same look everywhere; only layout adapts to the screen, checked side by side) (`drift.md` +
   `drift_check.py`, tried on a real four-surface project), and the accounts and simulators each person sets up (`prerequisites.md`).
 - README rewritten: how it works, requirements, getting started, versions tested, limitations, security, privacy,
   costs, safety and liability, troubleshooting. Added LICENSE (MIT), SECURITY.md, this changelog.
