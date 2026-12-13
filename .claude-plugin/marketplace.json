@@ -9,5 +9,6 @@
       "source": "./",
       "description": "Build your own native Home Assistant dashboard apps for iPhone, Android, macOS, Apple TV and Apple Watch. Not an add-on or card pack."
     }
-  ]
+  ],
+  "description": "NEOs Home Assistant Dashboard Kit: Claude Code skills for building your own native Home Assistant dashboard apps on iPhone, Android, Mac, Apple TV and Apple Watch."
 }

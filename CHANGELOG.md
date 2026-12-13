@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3 — 2026-12-13
+
+- Fixed the `apple-swift-shared` skill's header, which didn't parse (its description ran over three lines), so the
+  skill loaded with no name or description. Added author and marketplace details.
+
 ## 0.8.2 — 2026-12-13
 
 - Corrected: Stitch was used in the source project, in the browser. Only its MCP connection is untested. Using

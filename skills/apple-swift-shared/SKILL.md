@@ -1,8 +1,6 @@
 ---
 name: apple-swift-shared
-description: This skill should be used when building or changing a native macOS Home Assistant app in SwiftUI (a menu-bar or floating desktop window built as a Swift package with a build.sh that installs to /Applications), or when sharing its Swift files with an Apple TV app. It covers the HAStore WebSocket connection, service calls, authenticated image loading, alert routing with isForMe, `#if os(macOS)` guards, the Platform.swift shim, moving view-free logic into `*Core.swift` or Shared.swift so tvOS compiles it, building both targets, xcodegen project.yml file sharing, the Material Design Icons font and theming. It also covers
-SwiftUI pitfalls on the Mac (hit testing, animations eating CPU, maps, desktop notifications, "lock this Mac"), a lit 3D
-floor plan in RealityKit or SceneKit, and preparing images and 3D models for dark screens.
+description: This skill should be used when building or changing a native macOS Home Assistant app in SwiftUI (a menu-bar or floating desktop window built as a Swift package with a build.sh that installs to /Applications), or when sharing its Swift files with an Apple TV app. It covers the HAStore WebSocket connection, service calls, authenticated image loading, alert routing with isForMe, `#if os(macOS)` guards, the Platform.swift shim, moving view-free logic into `*Core.swift` or Shared.swift so tvOS compiles it, building both targets, xcodegen project.yml file sharing, the Material Design Icons font and theming. It also covers SwiftUI pitfalls on the Mac (hit testing, animations eating CPU, maps, desktop notifications, "lock this Mac"), a lit 3D floor plan in RealityKit or SceneKit, and preparing images and 3D models for dark screens.
 ---
 
 # Native Mac app for Home Assistant, shared with tvOS
