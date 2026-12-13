@@ -6,6 +6,8 @@ real app, written for your house, looking exactly the way you want.
 
 ☕ **If this helps you, please feel free to donate: [buymeacoffee.com/distinctperspective](https://buymeacoffee.com/distinctperspective)**
 
+<a href="https://buymeacoffee.com/distinctperspective"><img src="docs/buymeacoffee-qr.png" width="140" alt="QR code for buymeacoffee.com/distinctperspective"></a>
+
 ## What this is, and what it is not
 
 **This is not a Home Assistant plugin.** It isn't an add-on, an integration, a HACS card, a theme or a Lovelace
