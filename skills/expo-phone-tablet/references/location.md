@@ -54,6 +54,23 @@ Why sends are throttled even when fixes aren't: one iPhone sent 1,561 points in 
   the spot only when the new fix is at least twice as accurate or clearly elsewhere. Why: an on-demand fix taken
   indoors put one person 26 m from the rest of the family at the same house while claiming 5 m, and because they
   weren't moving the bad spot stayed on the map all evening.
+- **Ask the motion chip before believing GPS speed.** iPhone: Core Motion through expo-location's
+  `getMotionActivityAsync` (already compiled into expo-location 58, so it can ship as an over-the-air update; ask
+  for Motion & Fitness on screen; time out after 1.5 s). Android: expo-location turns its activity updates off in the
+  background, so register Play activity *transitions* to a manifest receiver in your own module, save the newest one,
+  and read it from the location task (needs ACTIVITY_RECOGNITION, a runtime permission on Android 10+). When the chip
+  is confident the phone is still, fixes that only look like walking or driving don't move it off the still pace;
+  the phone's own driving speed, a place edge, or the chip saying moving still do. Ask only when GPS says moving and
+  no drive is under way. Count the chip's answers in the hourly activity sensor to see it working.
+- **Once stopped, stay stopped until they really leave, anywhere.** Indoor fixes wander 20-60 m in a few seconds,
+  which works out to walking or even driving speed when iOS gives no speed of its own. So while settled (the last
+  point sent was slow and nobody is watching), ignore speed worked out from two fixes. Leave the still pace only on a
+  speed the phone itself reports at driving pace, a place edge crossed, or a fix past the leave distance above from
+  the spot where they stopped (keep that spot; don't drag it along with each fix). Skip sends inside that distance
+  too, apart from the routine check-in. Why: this was first done only inside saved places (one person on their feet
+  through a work shift: 80-150 sends an hour). Then another person sat 3 hours somewhere that wasn't a saved place. The phone counted 26-35 minutes an hour as walking, took about 2,000 GPS fixes and sent about 30
+  times an hour, against about 4 sends parked, and went from 85% to 30%. Two other family phones showed the same pattern that
+  same hour.
 
 ## Geofences
 

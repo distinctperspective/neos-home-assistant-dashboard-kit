@@ -43,6 +43,10 @@ Rules that keep the table honest:
   the phone drops back within minutes. Never a mode that stays on until someone turns it off.
 - **Viewer requests are gated on the screen being visible,** not mounted, and capped (a locate at most once a minute
   per phone, every 3 minutes while a map stays open).
+- **A stop holds until a real departure, anywhere.** Indoor GPS drift looks like walking. Settled phones leave the
+  still pace only on the phone's own driving speed, a place edge, or ~150 m from where they stopped (`location.md`,
+  Stop detection). Why: a phone at a spot that wasn't a saved place spent half of every hour "walking", about 8× the
+  sends of a parked phone.
 - **Detect a stop by silence.** No fix for 2 minutes driving, 90 s walking or 5 minutes at the cheap pace: take one
   fix, drop to the still pace, center the wake fence there.
 - **One tracker per person.** The person picks which phone shares; the other stops GPS and fences but still gets
@@ -87,6 +91,9 @@ Don't claim a saving you haven't measured. Battery can't be measured in a simula
 
    `updates` is every time the tracker changed; `moved` is how many carried a new position. A large gap between the
    two is worth explaining before anything else: find what is updating the tracker without moving it.
+   Better, publish an hourly activity sensor from each phone (sends, fixes, wake-ups, fences, and minutes spent in
+   each pace). A phone that sits in one place but shows walking or driving minutes, or thousands of fixes an hour,
+   has its stop detection broken. A parked phone here runs about 4 sends and 300-450 fixes an hour.
 2. **Read the phone's own number.** iOS: Settings > Battery, the app's share and its background time. Android:
    Settings > Battery > usage by app. Compare the same kind of day (a commute against a commute).
 3. **Change one thing, then wait a day.** Record updates per phone, the battery share, and whether any arrival or
